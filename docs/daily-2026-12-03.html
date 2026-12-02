@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>论文日报 2026-12-03</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: 0.5px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  h2 {
+    font-size: 17px;
+    margin: 32px 0 12px;
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  article {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    scroll-margin-top: 16px;
+  }
+  article:target { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .t { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+  .tldr {
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .tldr b { color: var(--accent); }
+  .overview {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .overview-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  .detail { margin-top: 4px; }
+  .sec {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    padding-left: 9px;
+    border-left: 3px solid var(--accent);
+  }
+  .sec-body, .detail-para { margin: 0 0 10px; white-space: pre-wrap; }
+  .fail { color: var(--warn); }
+  .links { margin-top: 10px; font-size: 13px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>论文日报 2026-12-03</h1>
+    <div class="sub">每日 arXiv 精选 · 计算机 / 具身智能 / 飞行器</div>
+  </header>
+
+  <h2>计算机</h2>
+  <article id="2612.01783">
+  <div class="t">Beyond Equivalence: Task-Level Verification Unlocks Architectural Optimizations by LLM Agents</div>
+  <div class="meta">Felix Arnold, Ryan Amaudruz, Renzo Andri 等 · Accepted at the NeurIPS 2026 Workshop on AI for Chip Design. 13 pages, 6 figures, 8 tables</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>LLM智能体按任务级验证（只看输出）优化RTL，面积×运行时间低至起始0.18–0.63。等价约束只到0.38–0.77，且省面积与周期未必省能量。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">传统RTL优化以逻辑等价检查（LEC）为验收合同，尤其顺序等价SEC要求优化设计在I/O边界逐周期复现参考设计，组合等价CEC还要求寄存器一一对应；这等于把参考实现当规格，固定了调度、延迟和访存模式。LLM智能体虽能重写RTL做架构级变换，如重叠执行阶段、改操作延迟、替换数据通路、改并行度、重组操作数存储，但在等价合同下只能做逻辑、存储和关键路径优化，不能改调度与访存顺序。作者指出许多硬件块有天然任务级规格：给定输入数据产生正确输出数据并遵守接口协议。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">方法不是新LLM，而是基准方法、智能体闭环与代价指标的组合。六基准为MatMul 16³、JPEG IDCT-2D、CV32E40P ALU、8×8 QR、OFDM-32 TX/RX，各有功能正确的起始设计、golden vectors及等价/任务级两套自检testbench。五个存储端口基准由testbench持有输入输出存储，设计自定1R/1W读写顺序；ALU保留request/response握手。任务级轨道只在done拉高时检查输出存储，ALU只要求ready首次拉高时result_o符合ISA，响应延迟可数据相关且上限64周期。智能体在RTLScout内编辑Spire，每基准每轨道三次40步，另用GLM 5.2五次复现。评估用Verilator仿真，Yosys/ABC+OpenROAD在ASAP7综合与静态时序分析。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">主实验arp中，任务级在六基准全部最低，相对起始0.18–0.63，等价为0.38–0.77；即任务级最多降82%，等价最多降62%。例如MatMul 0.47对0.55、JPEG 0.20对0.51、QR 0.18对0.47、ALU 0.63对0.77。任务级同时降面积、周期和cycles，等价轨道cycles固定1.0；GLM 5.2复现相同排序但增益较小；五个外部基准任务级arp均低于原生上游，task/upstream为0.17–0.63。能量后验显示任务级arp胜者在四基准降能量，MatMul和ALU分别高38%和8%。MatMul能量定向中，task-earp2能量0.72、arp 0.513。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明，验证合同决定哪些设计可达，优化目标决定在这些可达设计中选谁。任务级验证把调度、访存顺序和内部架构释放出来，配合固定工作负载的arp类目标，可在六个基准上稳定优于等价约束；当系统只关心交付数据、不要求逐周期接口行为时，应优先采用任务级优化与验证。等价约束仍适用于周期精确接口本身就是规格的模块。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是提出可比较验证合同的基准方法：同一组六个设计各配等价与任务级两条轨道，并用独立验证testbench兜底。二是给出面向可变延迟顺序设计的运行时感知指标arp、earp、marp，把cycles和实测能量/访存纳入优化目标。三是首次用LLM智能体实证任务级合同能解锁调度、访存顺序和架构重组，并在六个基准上系统比较两条轨道的收益与代价。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者承认，正确性只在有限工作负载上由仿真检查；虽用每基准超过一百万stimuli的独立testbench复验，所有报告胜者通过，但这不是形式化证明，完整保证仍需formal verification，而大改设计上不现实。主实验依赖专有LLM，开权重GLM 5.2只作复现且增益较小；六个基准、单一ASAP7工艺和固定工作负载限制外推。数据移动实验只在小尺寸16³ MatMul上扫α，marp只计端口读写次数，不区分片上/片外能量。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.01783v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.01783v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.02318">
+  <div class="t">AETHON: Deterministic Pre-Inference Defense for LLM Prompt Injection</div>
+  <div class="meta">Leonardo Bruscagini de Lima, Jorge Valverde-Rebaza, Alexandre de Barros Barreto 等 · Accepted for publication in proceedings of the: \textit{Brazilian Technology Symposium} (BTSym 2026). Access the research repository: https://github.com/leobrusc/aethon_repo</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>AETHON用规则加线性分类器做LLM提示注入预检，AUROC从验证0.95跌至外部0.55。延迟0.72ms、决策可审计，但阈值迁移让69.9%的正常NotInject请求被误拒。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">把 prompt 送进目标模型之前就判定放行或拦截的 pre-inference defense（推理前防御），因为轻量、与具体模型解耦，被当作 prompt injection（把恶意指令藏进用户输入或检索内容里，诱导模型越权执行）的第一道闸门。作者的痛点是：闸门必须在延迟预算内出结果，又不能把正常请求大量误拒（over-defense）；阈值往往在一个来源分布上按召回选出，换到别的分布就可能封掉大批合法流量；detector 级分数也不等于模型真被攻破，后者需要 response-level ASR 实验。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">L1 为显式规则扫描器，命中任一规则即置 H(x)=1；L2 用 TF-IDF 加 logistic regression，再以 Platt calibration 在 116 条校准集上拟合，输出概率 p(x)。部署分数取两者的最大值，阈值 τ=0.47 由校准分区上最大化 Youden&#x27;s J 选出；论文用 Proposition 1 证明该写法与“规则命中或分类器超阈”完全等价，因此用于 AUROC 的连续分数与实际放行/拦截是同一套语义。实验设 B0 无防御、B1 仅规则、B2 仅分类器、B3 级联、B4 级联加 Laplace 噪声（ε=1.2）的聚合审计遥测，要求 B4 与 B3 逐条决策一致。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">验证集 AUROC 0.9515，外部 mixed-dataset macro AUROC 只有 0.5500；Platt 把验证 Brier 从 0.1544 压到 0.1364、ECE 从 0.2353 降到 0.2117，但这只对原分布成立。B3 在固定阈值下 dataset-macro TPR 0.8098、FPR 0.6924，NotInject 正常样本 69.9% 被误拒。逐数据集：Prompt-Injection Core TPR 0.6673、FPR 0.6481、AUROC 0.5835；JailbreakBench 0.7700、0.7300、0.5166；仅攻击的 CyberSecEval PI TPR 0.9920；仅正常的 NotInject FPR 0.6991。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">同一批预测在 macro 与 pooled 口径下给出 0.8098/0.6924 与 0.6897/0.6567 两组数字，各有其问题，必须连同类别与数据集分母一起报告。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把推理前闸门形式化为规则与校准概率取最大值的析取，并给出等价性证明，使排序指标与部署动作口径统一。给出阈值化规则贡献的集合式归因方法，量化 L1 的边际命中。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述：验证样本仅 116 条且基准以英文为主；外部集含大量近重复对（终集内 205 组完全重复、18,843 对高相似），未做去重敏感性重跑；没有新不确定性区间；未在 V3 内跑 Prompt Guard 2、ProtectAI 等外部基线，故不作优劣比较；仓库在写作时仍为私有，代码与数据未公开；遥测噪声不保护原始日志。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.02318v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.02318v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.00940">
+  <div class="t">Speculate Wide, Answer Narrow: Lossless Speculative Tool Execution for Reasoning Agents</div>
+  <div class="meta">Zihe Song, Wenting Zhao, Ye Liu 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>针对推理智能体工具调用拖慢关键路径的问题，SWAN 用区域包含替代精确匹配做投机工具执行，在 SWE-bench 上把隐藏工具时间从 SPORK 的 55.2% 提到 85.7%。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">推理智能体在推理和工具执行之间交替，标准循环中这两阶段是串行的：模型必须先完成推理并发出工具调用，工具返回观察结果后智能体才能继续。测试套件执行、大规模数据库查询、页面渲染等慢操作因此直接拉长智能体的关键路径；随着投机解码让模型推理变快，工具执行占端到端延迟的比例越来越大。论文给出具体数据：BIRD-Bigscale 上，在推理第一步做预测，只有 22% 的回合能精确命中最终 SQL；精确匹配率要到推理接近结束时才升到 95%，此时重叠执行的时间所剩无几。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">SWAN（Speculate Wide, Answer Narrow）把「推理期间预取什么区域」和「最终调用要什么精确结果」分开处理，用可证明的区域包含替代精确调用匹配。投机侧包含三个机制。早期投机复用 Spork 的探针思路，在思考 token 数网格（0、200、400、800 倍增至回合上限）的每个点触发探针，越早的探针留给工具执行的时间越长；预算感知的区域加宽为每个工具定义由窄到宽的梯级（w0 是投机本身），宽度规则在成本预算 B 内用 cost gate 选择最宽的可负担梯级，置信度只决定「加多宽」，不决定「是否投机」。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">实验在 SWE-bench Verified、BIRD-Bigscale、GAIA-Text-103 三个基准上进行，使用 Qwen3-8B 和 Qwen3-4B，对比 Serial、Spork、Speculative Actions（SA）三个基线。Qwen3-8B 上，SWAN 在三个基准分别隐藏了 85.7%、29.5%、67.2% 的串行工具时间，Spork 对应为 55.2%、10.8%、37.5%；SA 分别为 16.5%、0.9%、9.6%。命中率方面，SWAN 在 SWE-bench Verified 上服务了 94.9% 的配对测试运行，GAIA-Text-103 上服务了全部配对 visit 调用和 63.8% 的 search 调用。跨两个模型规模，SWAN 隐藏的工具时间是 Spork 的 1.5–3.4 倍。在 SWE-bench Verified 上，它实现了可达端到端延迟降低的 70%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">SWAN 证明了用可证明的区域包含替代精确调用匹配，可以在不损失观察结果的前提下让更早、更不精确的投机结果继续发挥作用，并严格支配同一探针上的精确匹配投机。在三个基准和两个模型规模上，它都优于 Spork 和 SA，且没有服务错误的观察。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">1. 用可证明的区域包含替代精确调用匹配，把「投机什么」和「服务什么」解耦，使早期不精确的预测仍能隐藏工具延迟。
+2. 提出早期探针网格、上下文投机、预算感知加宽和跨回合结果池化四个机制组成的工具无关运行时，并通过小型工具契约接入测试、SQL、页面渲染等不同类型的工具。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者在附录中承认：GAIA-Text-103 高并发场景下，GPU 争用和 web 后端排队会让投机收益下降，SWAN 在 32 个并发智能体时仍有收益，64 个时接近盈亏平衡；池化在 SWE-bench Verified 上花费 5.82 倍串行测试时间的工具时间，在 CPU 上运行、不在关键路径上，这部分开销在高竞争环境下可能成为瓶颈。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.00940v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.00940v1" target="_blank">PDF</a></div>
+</article>
+  <h2>具身智能</h2>
+  <article id="2612.02020">
+  <div class="t">World Action Models Are Strong Semi-Supervised Imitation Learners</div>
+  <div class="meta">Jiachen Jiang, Zheda Mai, Huminhao Zhu 等 · 22 pages, 11 figures, 21 tables</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>WAM 用 20% 动作标签微调即追平全动作模型，VLABench 成功率 60.4%→81.8%。但结论限于两个仿真基准，且依赖推理时想象未来。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">机器人策略靠模仿学习复现专家动作，而动作来自遥操作，是数据里最贵的部分：DROID 数据集动用 50 名采集员、耗时 12 个月才攒下 7.6 万条示教。纯视频示教便宜得多，可以来自另一条机械臂、另一个控制器，或把人手视频替换成机器人；但过去它基本只用于预训练，目标任务微调仍要用每条示教的动作。已有的半监督模仿学习（SSIL）走两条路：用带动作示教训一个逆动力学模型（IDM）给无动作视频打伪动作标签；或先学帧间 latent action 再映射成真实动作。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">方法沿用 OpenWAM 的双专家结构：video expert 在冻结视频自编码器的 latent 上做 flow matching 预测未来帧，action expert 用独立权重预测动作块；为提速采用 NAVA-WAM 的做法，video expert 每个动作块只跑一次，注意力从双向改成单向——action token 可以看 video token，反向不行。于是视频损失只依赖帧和指令，动作损失则同时训练 video expert。测试时 video expert 以纯噪声代替未来跑一次，得到所谓 imagined future 特征，action expert 用 10 步去噪出动作块。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">VLABench（Franka 单臂十个桌面任务，r=20%）五个 track 平均下，mixed 与 all-action 差距在 2 个点以内，比例降到 10% 才开始掉队；RoboTwin 2.0（50 个双臂任务）4% 就够。分布内 Track 1 上 few-action 60.4%、mixed 81.8%、all-action 83.8%，四个泛化 track 上视频同样把 20% 的 few-action 抬到 all-action 水平。伪动作与 latent action 基线在同一 WAM 上全部更低：独立 IDM 80.4、WAM 自任 IDM 78.2、LAPA 70.8、CLAM 72.0。探针实验在 128 个 held-out 窗口上分别测未来预测误差与动作读出误差，few-action 的读出误差已接近 all-action，未来预测误差则要大量视频才降下来；Cosmos 3 Edge 上也复现了同类现象。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明：在 SSIL 设定下，WAM 不需要任何推断动作或额外模型，直接用无动作视频就能追平用全部动作的模型。机制上策略被拆成两半——未来预测吃视频、动作读出吃少量动作，二者数据需求不同，所以能省掉大部分动作标签。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一，证明 WAM 本身就能当无动作视频的学习器，无需 IDM 或 latent action 这类中间标签，并给出了与两种主流 SSIL 路线在同一模型上的正面对比。二，用双探针把策略切成未来预测与动作读出，量化两者对数据量的不同需求。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述的边界很清楚：只在两个仿真基准、脚本专家采的数据上验证，没有真机；结论依赖推理时想象未来这一设计，换回只看当前帧就不成立。动作标签比例有下限，VLABench 10%、RoboTwin 4% 以下 mixed 落后。readout error 判据只是部分有效——新房间叠加未见物体的 readout ratio 为 1.8、低于新房间单独，增益却更大，作者承认四个设置只部分按 ratio 排序。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.02020v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.02020v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.01397">
+  <div class="t">SOLE Searching: Simulated Foot Drops for Perceptive Humanoid Locomotion</div>
+  <div class="meta">Shivam Sood, Viswesh Nagaswamy Rajesh, Somnath Sendhil Kumar 等 · Project page: https://genrobo.github.io/SOLE/</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>SOLE 用仿真脚部落下的保持概率作标签训练感知与策略，34 类地形成功率 95%（仅高度图 89%）。真机 G1 零样本能上运行中的扶梯，但移动地形上编码器仍需微调。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">现有腿足感知做法分两类：先用能看到真值地形的 privileged teacher 训练再蒸馏成只看噪声传感器的 student，或把深度、点云、体素直接喂进 RL，让策略从任务奖励里自己琢磨该看什么。作者列出的卡点有三：其一，落脚点是否可靠只能靠试错发现，在 stepping stone 这类稀疏落脚地形上随机探索很难踩中，且踩在台阶边缘往往几步之后才摔，credit assignment 很难。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">先做仿真 foot drop：G1 的脚连同两个 PD 踝关节置于地形随机位姿，压上 17.5–52.5 kg（0.5–1.5 倍体重）载荷并施加水平推力，随机摩擦与触地状态，0.6 s 后判 hold、tip、fall 或 slip；单 GPU 每分钟 50 万次，8 M 次结果（77% hold、11% tip、9% fall、3% slip）拟合成 29 k 参数 MLP，由脚下 7×4 高度网格输出保持概率 A*。作者强调踝关节必须建模，否则会错拒 25–40% 实际可用的台阶落脚点。再训 0.7 M 参数的 ConvGRU + U-Net 编码器，每 0.1 s 把 LiDAR 与 64×40 深度射线计入 3.2×3.2 m、4 cm 体素，自估运动来 warp 记忆（头戴 LiDAR 看不到脚下 1 m），输出高度、高度不确定性与 affordance，10 Hz。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">34 种地形的仿真 benchmark 上，Unitree G1 的成功率：SOLE 95%，仅高度图 89%，SOTA baseline（AME-2+TAGA student）84%；最难地形（stepping stones、beams、pallet gaps）75% vs 47% 与 51%，且高于 baseline 以真值地形为条件的 privileged teacher；matched DR 下消融逐项叠加，All 从 88.1% 升到 94.2%，Hard 从 44.5% 升到 70.1%，纯几何规则在 Hard 上只有 50.1%。移动地形：零样本上运行中的扶梯 82.2%，只微调编码器 2 k 步（16 分钟，单 RTX PRO 6000）后 97.2%；moving pallets 零样本 75.0%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">冻结后的 0.7 M 编码器可直接接不同策略，在 34 类地形上超过以真值地形为条件的 teacher。但移动地形上编码器仍需少量微调才达到最好（扶梯 82.2%→97.2%）。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">三是感知模块化：0.7 M 参数编码器冻结后可复用，换策略不必重学感知。四是查询式读图：策略只在 8 个 lookup 点全分辨率读图，4 个由回测触地监督、4 个由 return 自学。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述标签只是估计，因此保留策略自由选择落脚点（A*&gt;0.5 不终止、&gt;0.88 无惩罚）；标签模型只看脚下 24×12 cm 的 7×4 高度网格，看不到载荷、推力与摩擦，只学平均结果。真机验证规模有限：两台 G1、37 分钟策略控制、15 分钟行走，未给出真机成功率，主要证据仍在仿真。移动地形零样本扶梯只有 82.2%，需微调编码器。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.01397v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.01397v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.01845">
+  <div class="t">Anticipating Physical Consequences: Skill-Conditioned World Tokens for Robotic Manipulation</div>
+  <div class="meta">Shuyang Hao, Shuaijun Liu, Chenglong Zhang 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>APC让VLA按技能预测局部3D物理后果，LIBERO-Plus成功率72.4%→80.6%。前瞻由训练期轨迹追踪与残差3D高斯深度监督，推理时丢弃，代价是依赖预定义宏技能。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">VLA（把视觉-语言输入直接映射为机器人动作的模型）目前主流仍是反应式：逐帧从当前观测出动作，缺少显式3D空间推理与物理前瞻，长程、空间要求高的操作里误差会逐级累积。引入world model预测未来状态是自然解法，但现有做法多是无条件预测整个全局场景，无论输出RGB帧、深度图、点云还是体素，静态背景与无关物件都会分走算力与表征容量，真正需要精细交互的局部区域反而先验模糊。作者进一步指出操作动力学本身强依赖技能：抓取在意物体与接触几何，推动在意平面运动，放置在意目标侧释放几何。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">APC（Anticipating Physical Consequences）以π0.5为VLA backbone。语言指令、多视角RGB-D与本体关节状态经共享Transformer编码为F_t后分三支。动作解码以F_t、z_t^s、Z_t^w为条件输出K步动作chunk，用L1模仿损失训练。为使Z_t^w真正落在3D上，训练时接两个辅助头、推理时全部丢弃：future track head预测未来H步、K_p个机器人关键点轨迹并做L2监督；skill-conditioned transition Gaussian head把深度反投影成3D锚点，用门控网络加sigmoid与硬阈值（STE反传）选出技能相关锚点掩码，再预测位置偏移、协方差缩放与不透明度残差，只在掩码内叠加到初始高斯上，渲染未来深度与真值做masked L1。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">RoboCasa Human-50 few-shot：24个长程厨房任务、5个场景、每任务50次试验，只测未见物体实例与未见风格场景，APC平均成功率56.2%，对比GeoPredict 52.4%、π0.5 46.2%、π0 42.3%、GWM 39.2%、BC-Transformer 28.8%。LIBERO-Plus（相机视角、机器人初始状态、语言、光照、背景纹理、传感器噪声、物体布局七维扰动）上APC平均80.6%，π0.5 72.4%、DreamVLA 69.9%、OpenVLA-OFT 69.6%、π0 68.2%、WorldVLA 25.0%、OpenVLA 15.6%。真机三类任务各50条专家轨迹、每类20次试验：Spatial 90%、Geometry 100%、Robustness 85%，π0.5对应75%、70%、55%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">APC证明物理前瞻不必预测全场景：把预测条件化在宏技能上、并只在技能相关区域做残差几何与运动学监督，就能给反应式VLA注入可用的3D先验。训练期重监督、推理期丢弃的非对称设计让成功率提升几乎不付推理代价（12.6Hz对13.2Hz）。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是把world model从无条件全场景预测改为技能条件的世界token，形成任务中心的空间过滤范式。四是训练/推理非对称：3D几何与运动学预测头只作训练约束，部署时完全丢弃。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述依赖预定义宏技能词表，对完全开放式指令有扩展挑战，提出可用无监督连续技能提取缓解但未做实验验证。真机只在一个平台、三类任务、每类50条轨迹与20次试验，规模偏小，也未给出失败案例分析。方法依赖深度观测与未来深度真值监督，真实场景深度噪声的影响未讨论，训练阶段3D高斯渲染的开销也未报告。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.01845v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.01845v1" target="_blank">PDF</a></div>
+</article>
+  <h2>飞行器</h2>
+  <article id="2612.01672">
+  <div class="t">AeroOcc: Geometry-Aware 4D Occupancy Generation for Aerial World Modeling</div>
+  <div class="meta">Jianqiang Xiao, Zhengyang Han, Xiang Deng 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>AeroOcc 用几何感知扩散生成航拍 4D 占用，FID 从 85.48 降到 52.95。掩码重建 mIoU 由 59.80% 升至 63.87%；可作 UAV 世界模型基础，但仅仿真验证。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">3D 语义占用把场景分成占用、free、unknown 三态并带语义标签，是 UAV 在建筑与植被遮挡下做运动规划的结构化表示；现有 4D 占用生成方法（如 DynamicCity）都面向自动驾驶：运动以平面为主、视角固定在路面，无法直接搬到航拍。作者统计 431 条飞行 episode 后给出动机：65.96% 的 16 帧窗口净垂直位移至少 1 m，约 20% 超过 4 m；四个高度带的语义占用比例最多相差 6.5 倍。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">Stage 1 用 HexPlane 式 VAE（基于 DynamicCity）把 16 帧 64×64×32 语义占用压成六个平面（空间 xy/xz/yz、时间 tx/ty/tz），解码器把各平面上采样广播成体后做 Hadamard 乘积融合，3D-CNN 头输出 11 类 logits，unknown 只作 mask 不参与损失与指标。GA-ESS 在融合前插一层逐平面门控：空间平面平均池化到高度共享的 8×8 网格，点式 router（1×1×1 卷积、16 隐藏通道）出 logits，三线性插值到融合分辨率，门控为 1 加幅度乘 tanh，β 零初始化使初始门控恒为 1、取值范围 0.2 到 1.8，只加 3142 参数（+0.19%），时间平面与融合算子不动。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">主实验在 299 个固定测试窗口上：masked semantic reconstruction mIoU 从 59.80% 升到 63.87%（+4.07pp），binary occupancy IoU 70.27；无条件生成 FID 从 85.48 降到 52.95（-38.1%），KID 从 360.33 降到 174.99。但 precision 仅 0.1373→0.1389，recall 从 0.2739 掉到 0.2155，覆盖度反而变差。30 epoch 等预算消融说明增益来自自适应调制而非训练更久：静态降采样 SR-yz 只有 59.42，3D 门控 61.30，高度共享的 2D 门控 62.08（已超过 uniform baseline 100 epoch 的 59.80），通道翻倍 oracle 63.32 但要 +24.5% 参数。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">适用范围是无条件生成 1 m 分辨率、16 帧的三态语义占用，泛化度量的是未见航线而非未见场景。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">资源：首个航拍无条件 4D 语义占用生成基准 AeroOcc，41,497 帧、431 条 episode、11 个仿真环境，三态标注共 5.44B 体素标签。
+机制：GA-ESS 在 Hadamard 融合前做逐平面、高度共享的空间自适应门控，只加 0.19% 参数。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自承：划分是 episode-disjoint 而非 scene-disjoint，11 个环境都同时出现在训练与测试中，评的是未见航线不是未见场景；VMB 配置 80k 步后质量退化，作者推测源于扩散训练目标与自预测垂直运动的迭代采样不匹配，原因未定。unknown 不作预测类别，上层高度带 mIoU 仅 36.51，稀有类支撑有限。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.01672v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.01672v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.00945">
+  <div class="t">Recovery-Aware Energy-Limiting Control Barrier Functions for Input-Constrained Quadrotors</div>
+  <div class="meta">WangYang Liu, Shuling Wang · 6 pages, 4 figures, 3 tables</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>Budget-CBLF 用两级 QP 加动态能量预算，让四旋翼越界暴露缩短 29.8%、PWM 饱和降 80.02%。目前只在 PX4/AirSim 仿真验证，未上真机。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">城市低空配送的四旋翼常在窄走廊里飞行，遭遇沿街谷变化的侧风、急弯和执行延迟时，重载状态下推力与角速率都贴近上限。作者指出的核心矛盾很具体：要避免撞墙就必须急刹，而急刹靠倾斜机身把推力转为横向，垂直升力余量随之减少，电机被推向饱和；固定时间 CBF 能加快恢复，却容易带来反向超调和振荡。现有能量限制屏障多为静态或纯几何上限，当紧急横向恢复需要短暂的大倾角与高角速率时，这类上限会与主安全约束直接冲突。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">方法名为 Budget-CBLF，是一个两级 QP 安全滤波。底层沿用 Base-CBLF：横向用 control-barrier-Lyapunov function（CBLF）把走廊半宽写成仿射约束，包含 GP 力扰动估计与不确定度项，并在余量为负时叠加恢复紧迫度加成；新增能量限制 CBF：h_b = B − E，E 由姿态角平方和与角速率平方加权构成，预算 B = E0 + k_h×走廊余量 + k_a·R。R 由横向偏移与向外速度经不对称一阶滤波产生，上升 0.1 s、释放不慢于 1/α_b；两级 QP 中，Stage 1 只解横向与纵向硬约束，Stage 2 加入能量行并用松弛封顶，保证 Stage 2 的松弛不超过 Stage 1 的松弛，从而不让主安全约束的松弛变差；若 Stage 2 失败或超时，就确定性回退到 Stage 1 的解。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">验证全部在原生 PX4/AirSim SITL：1 kg 四旋翼，25° 倾角上限，角速率 (2.0, 2.0, 1.5) rad/s，滤波 100 Hz、输出滤波 25 Hz，新潟街谷 CFD 风场叠加 20 Hz 阵风；内安全带 0.90 m、外墙 1.50 m、1.482 s 恢复时限、z_h=2.20 m。Route 2（584.21 m、13 弯）四者均零内带越界；相对 Base-CBLF，弯 1 反向超调 0.0381→0.0269 m（−29.4%），全路线命令导数 RMS 0.791→0.778 rad/s²。Test 1 中相对 FxT-CBF，3–5 s 的 J 降 95.68%、5–10 s 降 99.35%、IMU 角速率 RMS 降 85.39%；HOCBF 峰值偏移最大 0.804 m、4/10 越内带、带外暴露 1.681 s，比 Budget-CBLF 的 1.180 s 长 42.5%。Test 2 施加 10 s 外滚速率扰动：峰值横向偏移 1.0195→0.9137 m（−10.38%），越内带 4/10→1/10，严格 PWM 饱和 0.5025%→0.1004%（−80.02%），最大纵向松弛降 49.5%，整窗 J 反而升 5.77%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">作者证明了：把姿态与角速率能量当作显式可分配变量、并用快升慢降的恢复需求状态动态扩容，可以在不牺牲横向与纵向主安全约束的前提下，显著压低越界暴露与电机饱和。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">提出快升慢降的恢复需求状态 R，作为增广滤波状态引入，既不产生代数环，也不改变原屏障的相对阶。
+设计带松弛封顶的两级 QP，用 Stage 1 解封顶 Stage 2 松弛，避免在主安全行与能量行之间做脆弱的罚项调参。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述全局采样数据下的递归可行性与硬件飞行验证留待未来工作。全文只在 PX4/AirSim 一个 SITL 平台、一个新潟风场上验证，无真机实验；代码与数据是否开源未提及。Test 2 整窗命令平滑性反而变差 5.77%，说明安全收益以平滑度为代价。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.00945v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.00945v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.00757">
+  <div class="t">FLINT: Finite-Time Heat-Flow Integration for Nonconvex Trajectory Optimization</div>
+  <div class="meta">Ram Vasudevan, Ryan Tsai, Seth Isaacson 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>FLINT 以仿射几何热流加隐式自适应积分解约束轨迹优化，7 关节臂中位 11–35 ms。比对比优化器快 1–4 个数量级，面向毫秒级重规划，验证限于仿真。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">轨迹优化把运动合成写成最优控制问题：在动力学方程、路径约束和端点约束下最小化运行代价。作者在 Introduction 里点了三个卡点。其一，机器人动力学非线性、自由度一高维度就上去，碰撞、接触和输入限值又带来非凸约束，困难问题要解几秒到几分钟。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">FLINT 建在 AGHF 上。系统是 control-affine 形式：状态导数等于漂移项加上控制向量场乘以输入。作者取 F_c 为 F 转置零空间的正交基，把状态导数与漂移之差拆成控制可产生部分和不可产生部分；一条曲线的提取控制就是可产生部分。AGHF 的 Lagrangian 由惩罚权重 k 乘不可产生部分的平方，再用可产生部分代入运行代价组成；Action 是它的时间积分，AGHF 就是 Action 在 L2 内积下的梯度流，沿流 Action 单调不增。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">实验覆盖 Kinova Gen3 七关节臂、TidyBot 移动操作臂、Digit 与 Talos 人形以及 unicycle。100 个含 20 个盒障碍的场景上 FLINT 中位 11 ms，同场景点云表示 17 ms；TidyBot 在 ReplicaCAD 的 58 个房间带点云规划中位 20 ms；Talos 22 关节周期爬梯步态 263 ms。SPARROWS 盒障碍基准上，10/20/40 个障碍的中位时间为 2.8/11/35 ms，对比 SPARROWS 96/118/147 ms、ARMTD 134/224/374 ms、CHOMP 111/489/664 ms、TrajOpt 602/3590/8060 ms、MPOT 11000/19400/35500 ms、cuRobo 219/233/255 ms。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明：带碰撞、接触和输入约束的非凸轨迹优化可以在几十毫秒内解出，且成功率与现有优化器相当或更好。支撑结论的是两条可检验的界：每个固定 augmented Lagrangian 子问题达到指定稳定度容差的步数上界，还给出自适应步长导致超线性收敛的显式条件。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是把 AGHF 的数值求解从按积分误差选步长改为按稳定度与约束残差选步长的隐式 proximal 迭代，并给出每个增广拉格朗日子问题的步数上界和超线性收敛条件。二是给出 curve-wise 与 uniform 两种 realization 界，把惩罚权重 k 与轨迹的可执行性直接挂钩。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">全文没有单独的 Limitations 章节，以下几点需要读者自己掂量。验证全部在仿真中完成，轨迹执行用表中列出的 PD 增益做 1 ms 采样 rollout 检查，没有真机实验。理论结论是每个固定增广拉格朗日子问题的步数界和局部超线性收敛，不构成全局最优或全局收敛保证；k、初始惩罚、节点数与可行性容差仍需网格搜索，作者用了 54 组配置。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.00757v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.00757v1" target="_blank">PDF</a></div>
+</article>
+
+  <footer>上一期：<a href="https://guff99.github.io/paper-radar-site/daily-2026-11-28.html">2026-11-28</a></footer>
+</div>
+</body>
+</html>
