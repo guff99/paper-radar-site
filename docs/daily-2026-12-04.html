@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>论文日报 2026-12-04</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: 0.5px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  h2 {
+    font-size: 17px;
+    margin: 32px 0 12px;
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  article {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    scroll-margin-top: 16px;
+  }
+  article:target { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .t { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+  .tldr {
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .tldr b { color: var(--accent); }
+  .overview {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .overview-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  .detail { margin-top: 4px; }
+  .sec {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    padding-left: 9px;
+    border-left: 3px solid var(--accent);
+  }
+  .sec-body, .detail-para { margin: 0 0 10px; white-space: pre-wrap; }
+  .fail { color: var(--warn); }
+  .links { margin-top: 10px; font-size: 13px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>论文日报 2026-12-04</h1>
+    <div class="sub">每日 arXiv 精选 · 计算机 / 具身智能 / 飞行器</div>
+  </header>
+
+  <h2>计算机</h2>
+  <article id="2612.03206">
+  <div class="t">DoG: Sniffing Out Overconfidence in LLM Agents via Post-hoc Trajectory Restructuring</div>
+  <div class="meta">Hyunjun Jeon, Dongha Lim, Kunwoong Kim 等 · Published at NeurIPS 2026</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>DoG把agent轨迹事后重构成DAG来估计置信度，GPQA的ECE降到0.045。它只需一次额外LLM调用、不用logits，可套在黑盒agent上，但校准器仍需按目标场景的标注轨迹拟合。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">LLM agent已能规划、调工具、做多步任务，但overconfidence挡住了高风险的部署需求：agent对错误或逻辑有缺陷的答案照样报高置信。现有校准分三类——从输出分布取概率的logit-based方法、靠多次采样一致性的consistency-based方法、让模型自报置信的verbalization（P(True)、Verbalized Confidence）。作者点出三个关键难点：这些方法为短单轮输出设计，而agent答案来自多步试错、工具调用和带噪观测，迁不过来。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">Stage 1：agent正常跑完得到轨迹（每步为Thought、Action、Observation），再对已完成的记录做一次LLM调用，把它重构成DAG；节点五类：Constraint（从query抽的子问题，作根节点）、Retrieved Fact（成功工具返回的有用观测）、Failed Retrieval（空或错误观测，如404、付费墙，有意保留作失败信号）、Inference（不引入新证据的逻辑断言）、Answer（唯一终止节点）；边分Supports、Refutes、Derives，只允许沿时间顺序连边以保证无环（实测至少98.2%无环），并要求模型同时枚举备选答案以削弱对自身答案的事后锚定。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">在GAIA（长程工具）、GPQA（科学推理）、HLE-Verified（前沿知识）上评估，base accuracy为64.2%、35.5%、22.0%；统一ReAct harness，所有校准器对同一条固定轨迹事后打分，指标为ECE（10 bins）、Brier、AUROC。DoG的ECE是GPQA 0.045、GAIA 0.041、HLE 0.056，Brier 0.195/0.194/0.156，AUROC 0.731/0.727/0.709。对比：zero-shot的P(True) ECE 0.406/0.173/0.453，Verbalized 0.282/0.150/0.332，Hedging 0.205/0.297/0.182。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明了：把agent轨迹事后重构成DAG、只看最终答案被什么支撑，比把轨迹当作时间序列聚合更能抓出过度自信；而且只需9个参数，不要logits、不要额外rollout、不改agent循环。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是范式：把agent置信度估计从线性时间序列聚合，改为事后重构的DAG上的grounding分析。三是流程：构图只花一次额外LLM调用，之后仅9参数logistic regression，不需logits、外部embedding、微调或多次rollout，可直接插进任意黑盒agent框架。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">构图依赖一次LLM调用，图是模型生成的近似：靠只沿时间序连边来保证无环，实测仍有约1.8%非无环；自评时用同一模型，可能继承其盲点。校准器必须按每个（数据集、底座模型、工具配置）cell重新拟合，需要目标场景的标注轨迹，跨场景只验证了ranking迁移，概率校准没有。8个特征与1500/600/3000字符的截断长度都是设计选择，正文未给完整敏感性分析。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.03206v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.03206v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.02318">
+  <div class="t">AETHON: Deterministic Pre-Inference Defense for LLM Prompt Injection</div>
+  <div class="meta">Leonardo Bruscagini de Lima, Jorge Valverde-Rebaza, Alexandre de Barros Barreto 等 · Accepted for publication in proceedings of the: \textit{Brazilian Technology Symposium} (BTSym 2026). Access the research repository: https://github.com/leobrusc/aethon_repo</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>AETHON用规则加校准TF-IDF/逻辑回归做LLM提示注入的推理前拦截，验证AUROC 0.9515但外部宏AUROC仅0.5500。可审计、亚毫秒级，尚非可部署护栏。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">LLM应用把系统指令、用户请求、检索页面和工具输出串进同一段上下文，攻击者只需在承载数据的位置塞入行为指令即可越权，靠危险短语匹配抓不住其中的语义与上下文性质。工程上的难点不止于检出攻击：推理前的闸门还必须不误杀正常请求（over-defense）、守住延迟预算、留下可审计的判定；这些目标互相牵制——在某一来源分布上选定的阈值，换到别的流量上可能大面积拦截正常输入，而检测器分数本身也说明不了模型是否真的违反下游策略。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">AETHON是一个确定性的推理前中间件，由两层组成：一层显式模式规则，命中任一规则即令H(x)=1；一层TF-IDF特征加logistic regression的小分类器，其分数在116条校准样本上用Platt映射为概率p(x)。部署动作是两者取大后比较阈值，τ取0.47，由校准集上最大化Youden&#x27;s J选出，因此等价于“规则命中或分类器概率过阈”的逻辑或；论文用Proposition 1证明该恒等关系，保证用于排序指标的连续分与固定阈值下的实际动作一致。可选B4在B3之上加聚合审计遥测，计数加Laplace噪声（ε=1.2），只增开销、不改任何prompt级判定。条件分B0无防御、B1仅规则、B2仅分类器、B3级联、B4级联加审计。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">验证集AUROC 0.9515，外部混合集宏AUROC仅0.5500。冻结阈值下B3宏TPR 0.8098、宏FPR 0.6924；按附录重算的池化口径为TPR 0.6897、FPR 0.6567（对抗TP 2819/FN 1268，正常FP 1955/TN 1022），两者回答不同问题。分数据集：Prompt-Injection Core TPR 0.6673、FPR 0.6481、AUROC 0.5835；JailbreakBench 0.7700/0.7300/0.5166；CyberSecEval PI TPR 0.9920；NotInject上69.9%的正常prompt被误拒。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明了机制可移植、校准不可移植：亚毫秒级、可复算的判定路径确实能跑，但在116条样本上定死的阈值换到外部流量，会把约69%的正常NotInject prompt挡在门外，外部宏AUROC 0.5500已接近随机。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">其二，用Proposition 1给出级联的精确析取语义，使排序分数与固定阈值动作严格一致，并据此做阈值化规则贡献的归属，结论是规则边际命中为零。其四，给出可审计但不改变判定的聚合遥测（Laplace ε=1.2）与行标识加内容哈希的重叠审计设计。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">外部数据含大量近似重复，包括205个精确重复组与18,843对余弦相似度不低于0.98的final–final近重复，未做去重敏感性重跑，独立性假设受限。Meta Prompt Guard 2与ProtectAI基线在V3中并未实际运行，故不作优劣比较；补充全文未讨论之处：τ=0.47只在小校准集上按Youden&#x27;s J选出，未给多阈值扫描、误报预算下的替代工作点，也没有不确定性区间。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.02318v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.02318v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.03651">
+  <div class="t">AutoCache: Agentic Search for LLM Prefix Cache Compression</div>
+  <div class="meta">Chi-Chih Chang, Chien-Yu Lin, Yahya Emara 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>AutoCache 用智能体自动搜索缓存压缩程序，KV 压缩达 291.1 倍，最强基线仅 16.0 倍。它还能把混合模型的循环状态一并压到整体 222.6 倍。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">作者用 Qwen3.5-9B 配 SGLang HiCache 在 TraceLab 多轮 agent trace 上实测：只有 GPU 显存时几乎不命中；加 200 GB host memory，第 5 轮左右历史就放不下，命中率跌到近零、TTFT 回到纯 GPU 水平；给到 360 GB 命中率超 90%，中位 TTFT 稳定在约 5 s，容量悬崖很陡。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">AutoCache 是 agent 驱动的搜索框架：给定模型、数据集与准确率目标，自动找出一套压缩加重建的程序。每个 proposer 拿到模型权重、捕获的 cached state、少量去掉答案的 development 样例与历史产物，可自由写 GPU 程序分析离群值、低秩结构、跨层冗余并自建代理指标（有一例用权重重算 attention query 给 key 误差加权），再经 Eval Bridge 在配额内（每会话 3 次提交）换回聚合准确率与压缩比，参考答案和逐例输出不返回。目标函数是最大化压缩比，约束为准确率不低于 A_min、解压带宽不低于 B_min（统一设 10 GB/s），stored bytes 计入元数据、共享张量和解压工作区。后端为 Claude Opus 5，每轮 3 个 proposer 并行、共 20 轮，4 张 H100 评测。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">RULER-32K 上只计 full-attention KV 以对齐基线：Qwen3.5-9B 达 291.1x（最强基线 KVTC 16.0x），Nemotron-3.5-L-30B 91.3x（KVTC 16.4x），Ling-3.0-tiny 73.8x，Gemma-4-12B 74.0x，且基本守住未压缩准确率的约 95%（Table 4 中 Qwen3.5-9B 平均 91.6 对 96.0）；MRCR 上同模型 47.6x 下为 77.5 对 79.1。把搜索扩到 recurrent 与 sliding-window state，Qwen3.5-9B 全缓存压缩从 19.0x 升到 222.6x。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明了压缩配方可以「搜」出来而不是「调」出来：同一搜索框架在四个结构迥异的混合模型上都找到比人工复合方法高一个数量级的压缩比，并在约 95% 准确率下保持前缀复用。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把 prefix-cache 压缩从「设计一个通用插件」变成「按模型与工作负载自动搜索程序」，目标直接写成压缩比加准确率、解压带宽双约束。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">全文没有单独的 Limitations 章节，以下是可见缺口：验证只覆盖 4 个混合模型、32K 上下文和 RULER/MRCR 两个基准，没有真实生产 trace 上的端到端 TTFT 复测；准确率目标统一取约 95%，更高保真区间未探索。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.03651v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.03651v1" target="_blank">PDF</a></div>
+</article>
+  <h2>具身智能</h2>
+  <article id="2612.03290">
+  <div class="t">MetricBridge: Metric State Readout from a Frozen Embodied Model for Multi-Embodiment Manipulation</div>
+  <div class="meta">Xiwen Chen, Zelin Li, Zhiruo Zhou 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>把冻结 VLA（视觉到动作模型）的特征读成带物理单位的物体与末端状态，WidowX 成功率 77.8%。仅训 17M 参数，一个共享策略跨三种机器人并可迁移真机。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">各家 action 格式也不统一，OpenVLA 把每个动作分量的 1–99 百分位切成 256 档，RDT-1B 才对齐物理单位。还有一个工程痛点：控制器内部目标会漂移，SimplerEnv 的 WidowX 用增量命令更新目标，一个早先不带控制器状态的策略在失败 episode 里让目标跑到桌面下 1.95 m，仍在继续下发动作。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">MetricBridge 由三块组成：readout head 从冻结的 4B 具身 VLM 特征读出带物理单位的状态；一个共享 policy 转成 8 步 action chunk。输入是 24 维 robot state（14 维跨机器人共享、10 维专属）加最多 8 个 14 维 object state，输出每步 8 维，含 6 个运动增量、夹爪闭合与终止标志。readout head 给固定物体词表每项一个 query，用 cross-attention 估计末端与物体状态，朝向用 6D rotation 表示，线性 presence head 判断物体是否在场、由首帧决定槽位，并借 2D grounding（56,790 张真实图像点标注）做辅助监督。共享 policy 仅 4.2M 参数，用一个 learned query 读缓存指令特征，避免池化成单向量后指令难分。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">官方协议下同一套 checkpoint 覆盖四个 suite：WidowX 77.8%、Google Visual Matching 83.7%、Variant Aggregation 75.9%、LIBERO 93.9%、LIBERO-90 90.5%，其中 WidowX 是不用 RL 与 test-time search 的仿真训练方法中最高（对照 MVP-LAM 与 ConLA 各 60.4%、LAPA 57.3%）。开发集消融：用视觉估计替掉真值物体位姿，WidowX 掉 10.1 个百分点；再去掉控制器维度，WidowX 再掉 16.6 点、LIBERO 只剩 24.7%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明在冻结具身 VLM 与多机器人共享策略之间插一层带物理单位的状态接口，只用 0.4% 的可训练参数就能在官方协议下同时覆盖四个 benchmark，并达到或超过若干用真机数据微调、规模大得多的系统。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">第一，提出冻结具身模型与共享策略之间的 metric state 接口，状态带物理单位、分量可单独替换，把执行时的状态输入标准化。
+第四，17.2M 参数的一个策略同时服务三种机器人，并给出不训练扰动数据的 LIBERO-Plus 泛化证据与真机迁移证据。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">泛化边界也明显：LIBERO-Plus 随难度从 Level 1 的 79.4% 掉到 Level 5 的 13.0%，Google Variant Aggregation 的 75.9% 低于 Visual Matching 的 83.7%。此外，冻结 4B backbone 的推理成本、代码与数据是否开源、以及 latent-action 对照（15M 参数）是否参数公平，全文均未讨论。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.03290v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.03290v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.03074">
+  <div class="t">SplatSlopes: A Real2Sim2Real RGB-D Test-Time Training Framework for Humanoid Locomotion on Challenging Terrain</div>
+  <div class="meta">Aneesh Chavan, Claudia Castagna, Rohan Chandra · 22 pages, 18 figures, project page: https://aneeshc12.github.io/SplatSlopes/</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>SplatSlopes 用高斯泼溅重建真实地形做测试时微调，成功率平均提升 23 个百分点。可用于户外复杂地形上的人形机器人策略适配，但本篇未取得全文，细节来自摘要。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">人形机器人运动策略多在仿真里用 RL 训练，真机部署时却因域偏移（domain shift）失效，即 sim2real gap。主流补救思路是 Real2Sim2Real：把真实场景重建成可交互仿真环境，测试时再微调策略（test-time training）。作者点出三个卡点：现有人形机器人 Real2Sim2Real 框架大多只用 depth 与 proprioception，浪费了 RGB 的稠密外观信息；少数用 RGB 的工作也没把 photorealistic 观测真正用于 RL locomotion 策略的测试时训练，这条路线基本空白。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">方法名 SplatSlopes，是 RGB-D 的 Real2Sim2Real 测试时训练框架：输入目标场景的 RGB-D 采集，输出针对该场景微调过的 locomotion 策略。流程是：扫描目标地形；用 3D Gaussian Splatting（用带颜色的三维高斯点云表达场景）重建；从重建中渲染新视角（novel views）的 RGB 图像作为策略观测，并由重建结果给出地形属性（terrain properties）；最后在此环境里对已有 RL 策略做测试时微调，再回真机验证。选 3DGS 而非 mesh 或 NeRF，因为它既保持 photorealistic 外观，又能生成任意新视角，而新视角正是测试时训练需要的监督来源。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">评测放在几何起伏与地表材质都变化的户外复杂地形上，对象是多种 state-of-the-art 人形机器人 locomotion 策略，覆盖多个策略、多个本体、多个环境。主结果是成功率平均提升 23 个百分点；对分布外速度的泛化上推到 2.0 m/s，即策略能在比训练分布更快的指令下保持行走；在特定场景上微调后没有出现灾难性遗忘，原有能力保留，整体鲁棒性提高。对比对象是未做测试时微调的原始策略，摘要未列具体 baseline 名称与逐场景成功率。全文 22 页、18 幅图，但本篇未取得全文，消融（如去掉 RGB 会掉多少）与训练开销无法核对。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明 3D Gaussian Splatting 不只是好看的重建工具：由它渲染的新视角 RGB 足以支撑 RL locomotion 策略的测试时训练，重建本身还能顺带给出地形属性。作者声称这套流程对策略与本体不敏感——在多种 policy、embodiment、environment 上平均涨 23 个百分点，并一路做到真机部署，因此可当作仿真训练之后的适配环节。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">其一，范式上把 photorealistic RGB 的测试时训练引入人形机器人 locomotion 的 Real2Sim2Real，补上此前只用 depth 与 proprioception 的空白。其二，机制上用同一份 3D Gaussian Splatting 重建干两件事：渲染新视角 RGB 供策略学习，同时提供地形属性。其四，验证上从仿真微调一路做到真机部署，并给出 2.0 m/s 的分布外速度泛化测试。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">本篇未取得全文，以下基于摘要。因此方法内部的模块划分、损失设计、微调超参与数据采集量都无法核实，也没有消融说明 RGB 与地形属性各自贡献多少。摘要未给测试时训练的时间与算力开销，而这类在线微调的真机成本恰是工程落地的关键。评测集中在户外地形，室内、动态障碍与光照剧变未提及；失败案例与安全边界也未讨论。速度泛化的实测上限为 2.0 m/s，超出该范围的表现未知。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.03074v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.03074v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.02847">
+  <div class="t">Replay and Reinforce: Reusing One Demonstration to Learn Cross-Object Contact-Rich Manipulation</div>
+  <div class="meta">Chengyandan Shen, Wilbert Peter Empleo, Iñigo Iturrate</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>R²RL 用单条源演示作持续回放策略，以不确定性感知 Q 门控选动作，跨物体任务成功率 90% 到 100%。仅需 2 条演示、10 到 30 分钟训练；限源与目标任务方向一致、回放会失败的迁移。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">接触丰富操作的真机学习成本高：要捕获任务特定的力、柔顺性、摩擦和几何公差，往往需要大量演示；跨物体时更麻烦，同一技能在不同刚度、摩擦或公差下，一条在源物体上成功的轨迹换到目标物体就失败。为每个物体重新采集专家演示费时费力，物体属性一变还要重来。现有样本高效 RL（如 SERL、HIL-SERL、IBRL）虽然能高效在线学习接触技能，但都假设能拿到目标任务上的多条成功演示；IBRL 的 Q 门控也依赖由多条演示训练出的模仿策略。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">R²RL（Replay and Reinforce RL）把唯一一条源演示当作持续存在的回放策略，而不是一次性初始化或离线数据集。演示按 episode 长度 T 重采样为时间索引动作；每步由回放提议和随机初始化的 RL actor 提议，经 Q 门控选估计回报更高者。与 IBRL 不同，它不需要先用多条演示训练 BC 策略；与 residual RL 把演示当固定基座做加法修正不同，Q 门控允许 critic 判定回放动作不适配目标动力学时完全替换它。只有一条演示时，早期 Q 估计对 OOD 动作会过度乐观，因此用 K 个 critic 集成：取均值 μ_Q 和认知不确定性 σ_Q，打分改为均值加指数置信项，等价于均值减去有界不确定性惩罚。第一集只执行回放提议，把目标动力学下的真实转移写入回放池。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">真机平台为 UR5e 加 Robotiq Hand-E 夹爪，20 Hz 笛卡尔速度控制，episode 100 步，观测 18 维。两个对：SnapOpen → {SnapOpenNew, OpenBox} 与 PegInHole → PlugIn；成功率（10 次评估）：R²RL 在 SnapOpen、OpenBox、PegInHole、PlugIn 上为 100%、100%、90%、100%；RLPD（1 条/10 条源演示）为 90/100、0/0、60/100、0/0；IBRL（1/10）为 70/40、0/50、10/90、0/10；直接回放为 100、0、20、0。只有 R²RL 在演示来自源任务时仍学会两个目标物体，训练 10 到 30 分钟。力曲线：回放时 OpenBox 刚度高导致力快速上升触发终止，SnapOpenNew 因摩擦不同约第 64 步失去接触；无 BC 正则时 RL 选择率趋近 1 且性能不稳，保留后回放先验得以维持，叠加不确定性感知门控更早获得更高奖励。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明了：一条在目标物体上不可直接执行的源演示，仍能作为在线 RL 的有效先验，把跨物体接触丰富操作的数据需求压到一条演示、10 到 30 分钟真机训练。结论适用范围是源与目标共享粗任务进度方向、首次接触时间近似对齐的同技能迁移。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">1. 范式：把单条源演示从「一次性初始化/离线数据集」改为持续回放策略，无需目标物体演示即可在线跨物体自适应。
+2. 机制：不确定性感知 Q 门控，用 critic 集成均值加有界置信项，在只有一条演示、早期 Q 估计不可靠时仍能选择动作，且可完全替换而非只做残差修正。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述：每条源演示只在一个到两个目标任务上验证，更复杂或语义不同的目标未探索；所有任务都是短时程，长时程性能未知。此外，方法依赖源与目标共享同一粗任务进度方向和首次接触时间近似对齐两个假设，对不满足该几何/时序条件的任务是否适用未讨论。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.02847v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.02847v1" target="_blank">PDF</a></div>
+</article>
+  <h2>飞行器</h2>
+  <article id="2612.03851">
+  <div class="t">Geometric Adaptive Control of Fully Actuated Multirotors with Uncertain Rotor Configurations and Aerodynamics</div>
+  <div class="meta">Ahmed Ali, Ayham Alharbat, Chiara Gabellieri 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>全驱动多旋翼分配矩阵未知时，在流形上自适应旋翼几何与气动参数，位置/姿态 RMS 误差最多降 86.0%/92.0%。增益只有 4 个，稳定性是局部结论。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">这一方向通常把分配矩阵（把各桨转速换算成机身力与力矩的映射）当作静态标称代数表，由名义旋翼安装位姿与推力、阻力系数构造；几何自适应控制则只估刚体惯量或抑制外部扰动，隐含假设分配矩阵已知。作者列出的痛点：气动干扰、旋翼尾流、执行器退化、桨叶与安装件制造公差、负载导致的质心偏移，都会给分配矩阵带来乘性误差，它与控制输入相乘，按加性扰动处理会掩盖其对闭环稳定性的影响；已有自适应分配方法（adaptive INDI、并发学习配递归最小二乘、Kalman 滤波）调的是欧氏 effectiveness 矩阵或伪逆权重，结果不一定对应一个物理可容许的分配矩阵；数据驱动辨识多为离线欧氏拟合，工况一变就要重新采数据重训，也不管推力方向是否在单位球、力臂是否在切空间、系数是否为正。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">核心是把每个螺旋桨参数化在自然流形上：每个桨由推力方向的单位球点、对应切空间里的力臂、为正的推力与阻力系数描述，整体参数流形为 (TS²×R²_{&gt;0})^n；作者证明分配映射 A 从该流形到分配矩阵集合是全局微分同胚，因此估计参数永远落在物理可容许的映射上。更新律用乘积 Riemannian 度量，由 TS² 上的 Sasaki metric 与正系数上的度量组成，通过度量伴随把 6 维力旋量误差拉回切空间得到切向更新；整套设计只需 4 个有物理含义的自适应增益，而不是 6n 个矩阵元素的通用增益。控制侧是 SE(3) 全位姿几何跟踪加 momentum-error filter，力旋量按估计映射分配，稳定性由 Lyapunov 分析给出。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">实验覆盖大角度姿态机动与倾斜姿态下的平移两类任务，初始旋翼几何与气动参数相对真值做 30%–60% 的随机失配，并比较不同控制器调参；baseline 是带积分项的固定分配几何控制器。相对 baseline，位置与姿态 RMS 跟踪误差最多降低 86.0% 与 92.0%；名义模型分配偏差的力矩与力分量 RMS 最多降低 82.7% 与 44%；估计残差力与力矩的 RMS 最多降低 78.3% 与 87.2%。抓取到的全文省略了实验章节正文，因此平台型号、试验次数、单次时长、4 个自适应增益与屏障边界的具体取值文中未给出。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明：只要分配参数在流形上演化、且估计映射的奇异值被屏障投影限制住，分配矩阵未知的全驱动多旋翼仍可保持闭环稳定——常值分配下期望位姿局部一致指数稳定；适用边界是局部的：初始估计需落在吸引域内，需要 n≥6 的全驱动结构，且只把分配映射视作未知。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是把物理可容许分配矩阵的参数空间刻画为 (TS²×R²_{&gt;0})^n，并证明分配映射是全局微分同胚，使估出来的参数与能用的分配矩阵一一对应；二是用 Sasaki metric 加正系数度量的乘积度量做内在更新，把整定工作从 6n 维增益矩阵压到 4 个可解释标量；四是与 SE(3) 全位姿跟踪加动量误差滤波结合，给出时变分配下的误差管收敛结论。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">抓取到的全文缺实验与结论章节正文，作者自述的局限未能取得。从可见内容看：稳定性是局部结论，需要初始估计在吸引域内，屏障投影的奇异值上下界也要先验给定；只把分配矩阵当作未知，惯量、重力等刚体参数仍视为已知，参数漂移动态也未建模；全文未说明代码与数据是否开源，4 个增益与屏障界如何系统整定也未给出规则。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.03851v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.03851v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.03394">
+  <div class="t">Quadrotor External-Wrench Estimation via Physically Structured Residual Learning</div>
+  <div class="meta">Xuanang Lei, Yufei Jin, Shuyang Shi 等 · 8 pages, 5 figures</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>WARP 用物理结构残差替代无约束学习，防止吞掉真实外载，真机力/力矩 RMSE 0.525 N、0.0969 N·m，较 NeMO 实现低 26.1%/19.0%。适用于碰撞检测与扰动抑制。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">四旋翼需要不装专用力-力矩传感器，从机载运动测量与旋翼转速遥测反推六轴外力旋量，用于碰撞检测、接触控制、载荷监测、扰动抑制与风感知。难点是测量运动是机体自身力与外载的叠加：偏心负载与未建模的旋翼推力失衡可产生几乎相同的横滚响应，风或接触的持续载荷又与持续模型误差相似。基于模型的六轴观测器会继承推力、力矩、惯量、作动器与气动模型误差；HDVIO2.0 学习残差力与力矩用于六自由度预测，外部扰动输出仍是三维力。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">WARP（Wrench Attribution via Residual Physics）把内力旋量拆成四个分支：共享入流 γ_g、常值每旋翼效力 η_i、水平气动力 F_a 与气动力矩 τ_a。旋翼推力修正按机臂几何耦合到横滚/俯仰力矩，效力与入流保持这一耦合、不产生水平力、不缩放反作用偏航力矩；效力用有界参数化 |η_i−1|≤0.2，入流 |γ_g|≤0.5。训练残差经 5 Hz 低通，并在有认证悬停的飞行上对水平力与力矩中心化，垂直力保留由称重质量约束的绝对平衡；冻结模型交给 21 维 ESKF：外部力按世界系局部静止、外部力矩按体坐标系随机游走，另设一阶高斯-马尔可夫加速度差异状态与鲁棒比力更新。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">SITL 用 36 次清洁飞行（六类轨迹，24/6/6 划分），注入 [+5,-3,-2,0]% 旋翼推力系数偏移模拟执行器失配，WARP 辨识出 [+3.681,-3.736,-2.603,-1.025]% 的效力偏移。5 Hz 空载视在力矢量 RMS 为 0.1217 N，Monolithic 0.3477、NeMO 0.3057、Residual OFF 0.5557 N；力矩 RMS 0.005468 N·m，对应 0.010129、0.002133、0.047068，NeMO 空载力矩更低。每轴 5 次 110 s 八字加载 SITL（28 次有效）中 WARP 六轴 RMSE 全最低：F_z 0.0961 N 对 0.2263 和 0.2974，τ_x 4.51 mN·m 对 20.86 和 44.65；响应斜率 0.940–1.001，横滚/俯仰 1.001/0.978，Monolithic 仅 0.643/0.648。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">在共用同一 ESKF 和同一训练预算的条件下，物理结构化的残差归因把空载视在力从 0.348 N 降到 0.1217 N，并保住了对持续单轴负载的近单位响应；相比之下单块残差模型虽然预测得更准，却把相当一部分载荷吸收进模型。真机上力与质心力矩矢量 RMSE 都低于 NeMO 实现，M01 序列的力矩改进主要来自持续偏置的下降。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">其一，把学习式力旋量估计重新表述成残差归因问题：目标不是压低预测误差，而是在不吸收外载的前提下消除可重复的车辆模型误差。其二，给出机制结构化内力旋量模型：四分支各有不同输入与允许修正，旋翼几何把推力修正锁到对应力矩，气动修正静止时严格为零且看不到转速，使负载引起的状态与转速变化难以渗入内部模型。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">真机只验证 1.583 kg 单平台，两个数据集分别训练，力与力矩参考来自不同加载方式（长杆加载污染力通道）。力矩对时间同步敏感：参考偏移 −35/0/+35 ms 时 RMSE 为 0.1173/0.0969/0.0803 N·m，+100 ms 时 NeMO 0.0815 反超 WARP 0.0891。Monolithic 在 F04 力记录领先，NeMO 在偏航力矩领先。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.03394v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.03394v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.03001">
+  <div class="t">AeroVLA+: A Minimalist End-to-End Vision-Language-Action Framework for UAV Navigation with Onboard Deployment</div>
+  <div class="meta">Peng Xu, Chengcheng Wang, Linbo Wang 等 · Extended journal version of our ECCV 2026 paper (AeroVLA). 12 pages, 8 figures, 8 tables. Code and models available at https://github.com/XuPeng23/AeroVLA</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>AeroVLA以双视角、模糊方向提示和内置停止替代无人机VLN的稠密oracle引导与外部检测器，TravelUAV未见地图SR 37.58%（LongFly 11.27%）。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">UAV-VLN要求智能体在6-DoF状态空间中按自然语言目标导航，把不断变化的第一人称视角翻译成连续运动指令。作者指出两类依赖削弱了策略自主性：一是TravelUAV原始设定及LongFly、NavFoM等方法使用真值推导的稠密逐步oracle引导，智能体变成被动指令跟随者，不必从视觉判断下一步动作；无训练reasoning方法（如SPF冻结模型预测2D waypoint再投影3D）受LLM顺序解码拖累，延迟难以支撑实时飞行。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">数据流：前视与下视RGB图像沿高度拼成2H×W垂直mosaic送入视觉编码器；语言模型自回归生成三个数值action code，反量化成3-DoF指令（前向位移0-5m、垂直位移±5m、航向±63°），或输出LAND终止。双视角感知只取前视（选路）和下视（目标定位与地面校准），不用5视角以降端侧负载；模糊方向提示用当前位姿与目标位置先验把相对方位角θ离散成7个语义桶（15°/60°/120°边界），不提供逐步轨迹，迫使策略靠视觉消除歧义，也更容忍定位误差。统一动作空间把3-DoF运动与LAND放进同一自回归输出，用词表数字0-98编码动作（借鉴VLA-0），避免新action token冷启动。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">TravelUAV的UAV-Need-Help任务含7922条训练轨迹，Seen/UO/UM分别为1418/629/958，评测时用粗方向提示替换原始稠密引导。OpenVLA-7B主实现SR/SPL为Seen 47.96/38.54、UO 56.60/46.61、UM 37.58/28.22；同表LongFly的UM仅11.27/9.32。四个2B级主干上，Qwen3-VL-2B UM 42.69/35.37、Qwen3.5-2B UM 42.48/36.26、Gemma4-E2B UM 44.57/35.91、SmolVLM2-2.2B UM 40.40/29.98。消融：自定义token使UM SR从37.58跌到26.51；5视角输入使UM跌到21.71；去掉几何过滤UM跌到32.15（-5.43 pp）。提示粒度对比中5桶UM 36.12、7桶42.69、12时钟39.46、数值方位角44.36，作者结论是更细不一定更好。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">作者证明了在TravelUAV上，用模糊方向提示+双视角+统一停止的极简端到端策略，在不依赖稠密oracle引导和外部检测器的前提下能超过原步骤式baseline，并且同一框架可迁移到2B级VLM。</p>
+  <h3 class="sec">五、创新点</h3>
+  <h3 class="sec">一、新范式：把UAV-VLN从“稠密oracle引导+外部检测器停止”的模块化流程压缩成单一VLA策略，并用模糊方向提示替代逐步引导。二、新机制：把3-DoF运动指令与LAND停止放进同一自回归输出，用词表数字token复用预训练数值知识，避免新action token冷启动。三、新流程：用横向深度图做几何一致监督过滤，剔除方位大但专家不转的冲突帧（约4%），保留绕障样本。四、新证据：系统分析方位角与专家偏航的统计关系、提示粒度与表示在闭环中的影响、注意力与文本扰动响应，并用Q8量化在Jetson Orin NX上给出端侧时延与能耗。</h3>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述三条：策略无显式时序记忆，只依赖最近观测和方向提示，长时程探索与回溯受限；难以用细粒度目标描述区分视觉相似物体；行为克隆在分布外场景可靠性可能下降。作者还指出真机GNSS误差会误导导航，观察到一次此类失败。真机仅16次试验、2个场景，统计意义有限。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.03001v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.03001v1" target="_blank">PDF</a></div>
+</article>
+
+  <footer>上一期：<a href="https://guff99.github.io/paper-radar-site/daily-2026-12-03.html">2026-12-03</a></footer>
+</div>
+</body>
+</html>
