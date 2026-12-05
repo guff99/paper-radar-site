@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>论文日报 2026-12-06</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: 0.5px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  h2 {
+    font-size: 17px;
+    margin: 32px 0 12px;
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  article {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    scroll-margin-top: 16px;
+  }
+  article:target { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .t { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+  .tldr {
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .tldr b { color: var(--accent); }
+  .overview {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .overview-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  .detail { margin-top: 4px; }
+  .sec {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    padding-left: 9px;
+    border-left: 3px solid var(--accent);
+  }
+  .sec-body, .detail-para { margin: 0 0 10px; white-space: pre-wrap; }
+  .fail { color: var(--warn); }
+  .links { margin-top: 10px; font-size: 13px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>论文日报 2026-12-06</h1>
+    <div class="sub">每日 arXiv 精选 · 计算机 / 具身智能 / 飞行器</div>
+  </header>
+
+  <h2>计算机</h2>
+  <article id="2612.06002">
+  <div class="t">RLVR Makes Agents Win More, but Not Necessarily Reason More Reliably</div>
+  <div class="meta">Wenhao Lu, Josua Spisak, Jae Hee Lee 等 · Accepted at EACL 2026. Code: https://github.com/LukasWill/tracerigor</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>RLVR让ALFWorld成功率从8.6%升到85.2%，但推理轨迹可靠性未同步提升。RLVR即可验证奖励强化学习；审计多轮智能体需逐轮核查轨迹，不能只看成败。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">RLVR（从可验证奖励做强化学习）在推理与智能体任务上带来大幅性能提升，通常用benchmark准确率、环境reward或任务成功率衡量；问题在于结果变好不能说明可见推理轨迹的质量也变好，而这些轨迹正被当作debug、审计与训练时监督的可读材料。作者点出的卡点有三条：已有faithfulness研究基本只看单条response，模型可能省略关键线索、或理由乱改而答案不变。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">作者把目标定义为reasoning trace reliability（推理轨迹可靠性），即agent在交互展开中维持一份可靠running account的能力，并用三条与agent循环对齐的rubric分开评分：Observation grounding看trace是否与当前观测事实一致，抓unsupported claim；训练用PPO式多轮RLVR框架加turn-aware credit assignment，agent为Qwen2.5-3B/7B-Instruct与Qwen2.5-VL-3B-Instruct，环境为ALFWorld、ScienceWorld、Navigation、Sokoban，历史窗口K=5，响应遵循ReflAct scaffold。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">跨checkpoint看，性能大幅上升：3B SciWorld平均累积reward从-8.0升到+60.5，ALFWorld成功率从8.6%升到85.2%；但控制轨迹长度后，within-checkpoint耦合很弱：ALFWorld的action coherence相关从+0.40降到+0.08，Sokoban的grounding从+0.45降到+0.15，长度与性能负相关（ALFWorld为-0.68）。高、低绩效组的composite reliability差距仅约0.1（[0,1]尺度），两组分布重叠49%–82%，随机配对时高绩效轨迹更可靠的比例仅55%–70%（50%为随机水平），83%–100%的低绩效轨迹composite仍不低于0.5。文本agent的temporal通过率从第2–3轮的0.93降到15轮之后的0.67，unsupported progress claim从6.9%升到30.1%，stuck-without-adaptation从3.0%升到26.4%，长度匹配估计与全量接近，排除组成偏差。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">结论适用范围是Qwen2.5系3B/7B与Qwen2.5-VL-3B、四个环境、一种PPO式RLVR加事后judge评分的设定。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把多轮交互中维护可靠running account的能力形式化为reasoning trace reliability，并用grounding、action coherence、temporal consistency三条可分别评分的rubric操作化，区别于单轮faithfulness。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">验证只覆盖Qwen2.5系两种规模加一个VLM、四个benchmark、一种PPO式RLVR与ReflAct scaffold，更大规模和其他RL算法未验证。视觉run轨迹平均约3轮、34.5%的judged turn是首轮，无法做与文本相同的turn-index分析。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.06002v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.06002v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.05472">
+  <div class="t">Reading Point Tracks from Frozen Video Diffusion Transformers</div>
+  <div class="meta">Luca Scharr, Paolo Favaro · 47 pages, 6 figures. Code and project page: https://github.com/luca-scharr/frozen-dit-tracks</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>冻结视频生成器注意力即可读出点轨迹，CogVideoX-2B 在 TAP-Vid DAVIS 达 45.21 AJ。超参只在 20 段合成片段上选定，无需训练追踪网络。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">点追踪（point tracking）要跟随物理位置，同时位置、外观和可见性都在变化。主流做法是用合成轨迹加伪标注真实视频训练专用追踪器，如 CoTracker3、TAPNext，代价是需要轨迹标注；另一条路是复用视频生成器在无轨迹标注的大规模数据上学到的运动表示，DiffTrack 和 HeFT 已证明冻结生成器的内部特征可做对应。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">这套读出（论文未单独命名）建立在 DiffTrack 的 query-key 匹配上，主干冻结、不训练追踪参数。视频按帧过 VAE，每次前向把 anchor 与最多 12 个目标帧拼成一个 chunk 联合处理；时间位置是 chunk 局部的，模型看不到真实采样步长；输入是固定 t 下的干净 latent。查询落在连续像素位置时对源行做双线性采样，在最大值周围 5×5 窗口内加权平均得坐标，token 0 映射到像素 8。超参在 20 段 Kubric MOVi-E 片段上选定（CogVideoX-2B 取 block 17、t=19、β=2，Wan 取 18/129/2，Cosmos 取 26/308/1）。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">所有设置在 Kubric 的 20 段合成片段上选定后原样迁移。CogVideoX-2B 在 DAVIS 得 45.21 AJ、61.27 δ、76.14 OA，Kinetics 得 44.00 AJ、59.53 δ，均未重调；Wan2.1-1.3B 为 43.64 / 38.98，Cosmos-2B 为 39.73 / 39.63。</p>
+  <p class="detail-para">与 HeFT 在相同视频、查询、检查点和官方 TAP-Vid first 指标下对比：DAVIS 上 CogVideoX +13.10 AJ、Wan +9.31 AJ，Cosmos -1.54 且区间含 0；1,144 个 Kinetics 片段上优势为 +18.62 与 +12.77 AJ，Cosmos 在 200 片段子集上 +7.78。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明冻结视频扩散 Transformer 的对应信息，瓶颈在读出而不在特征本身：一套只在 20 段合成片段上调好的读出，让 CogVideoX-2B 在 TAP-Vid DAVIS 拿到 45.21 AJ、Kinetics 拿到 44.00 AJ，并在相同条件下明显超过 HeFT。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是拼出一套免训练读出：confidence-weighted attention head 聚合、双线性源采样、5×5 局部加权解码和峰值分数加循环一致性可见性估计，四步组合才构成可用轨迹。二是用受控对比把增益归因到特征提取而非解码——解码器换到 HeFT 特征上几乎不变，而 anchor 与全片目标帧的联合注意力单独贡献 13.41 δ。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者承认的局限：Cosmos 上相对 HeFT 差异不确定（-1.54，区间含 0）；HeFT 的 Kinetics 官方驱动未发布、片段重叠未核验，比较只针对已发布代码在恢复片段上的结果，Cosmos 的 Kinetics 数仅来自 200 片段子集。所有超参只在 20 段 Kubric 合成片段上选，规模与多样性有限。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.05472v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.05472v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.05434">
+  <div class="t">Weights2Fix: Training-free maintenance of infrastructure segmentation networks by an LLM agent that edits their weights</div>
+  <div class="meta">Aisha Ajmal, Elyas Asadi Shamsabadi, Luming Shen 等 · 41 pages, 8 figures, 14 tables. Submitted to Automation in Construction. Code and edit logs: https://github.com/aishaajmal-sydney/weights2fix</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>LLM 智能体只改权重不重训练，把 131 个受损基础设施分割网络的修复率做到 73%，规则法仅 14%。它可作现场应急维护，但对健康网络几乎无提升，且只验证了单一模型。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">像素级分割网络已用于桥梁缺陷、钢桥腐蚀、灾后损毁评估和土地覆盖制图，但训练完成只是服役期的起点。掉点原因很具体：权重在设备内存被位翻转或模型文件转换时损坏；为装进无人机、平板等边缘设备被压到低比特或剪枝；遇到与训练集不同的光照、分辨率和相机。现场通常既没有原始训练数据，也没有重训练所需的算力和专家。现有无梯度补救手段各管一摊、按固定配方走：重估 BatchNorm 统计量、量化时均衡权重范围并校正偏置、按 L1 幅度剪枝、用部署前校验和检测并置零受损权重组（RADAR）。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">Weights2Fix 以 Claude Opus 5.5 为 agent，在沙盒里直接编辑已训练分割网络的权重，不启用梯度与优化器。工具分免费（list_layers、layer_detail、read_weights、revert）、各计一次评估（activation_stats、evaluate、view_predictions、error_profile）、压缩专用 prune_channels 与 prune_ratio、适配专用 recalibrate_normalisation（用 200 张新条件无标签图重估 BN 统计量）。预算 50 次评估（压缩 30 次），最多 8 个 session、每 session 30 轮，单次运行 2M token（压缩 4M）。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">评测跨 11 个基础设施、灾害与土地覆盖数据集（Bijie、CDW、Corrosion、DeepCrack、FloodNet、HBD、LoveDA、RailSem19、RescueNet、S2DS、CRACK500）。Repair 恢复 131 个受损网络中的 73%，规则化 outlier reset 为 14%；10 个数据集合计 56/70 对 10/70。3-bit Quantisation 多数数据集好过 round-to-nearest 与 MSE clipping（DeepCrack 89.7 对 86.5、RailSem19 37.6 对 16.7、HBD 45.0 对 31.2），但 FloodNet 上 agent 原样提交了起始网络（29.7 对 36.5）。Compression 到一半计算量，Bijie 89.3 对 85.3、CDW 36.9 对 29.5、LoveDA 27.1 对 14.9。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">作者也明确划了边界：对已经训练良好的网络几乎没有改进空间，适配环节依赖少量带标签的新条件图像，归一化重校准还需要 200 张无标签新条件图像。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是把部署后的多种维护需求统一进一个 agent 框架，而不是每种问题配一套固定规则。三是首次把 LLM 权重编辑用于土木基础设施分割网络，跨 11 个数据集验证，而非分类器或通用 benchmark 上的单点演示。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者只测了一个 LLM（Claude Opus 5.5），没有跨模型比较，结论不能推广到任意 LLM agent。方法并非零数据：除 Repair 外的判断依赖少量带标签验证图像，adaptation 还用 200 张新条件无标签图做归一化重校准。每次运行有 2M（压缩 4M）token 上限，成本与耗时记入补充表，但论文未给出可直接对比的工程成本分析。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.05434v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.05434v1" target="_blank">PDF</a></div>
+</article>
+  <h2>具身智能</h2>
+  <article id="2612.05151">
+  <div class="t">What Should an Embodied Policy Model Remember? Learning Policy-Sufficient Memory for Non-Markovian Robotic Control</div>
+  <div class="meta">Junyang Shu, Yongtao Wang · 9 pages, 4 figures. Accepted at AAAI-27 (Main Technical Track)</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>PSM用固定大小可学习记忆增强策略，RMBench上成功率从5.8%升到26.6%。它无需外部记忆库，但依赖上层规划给出正确子任务序列。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">机器人操作里，当前观测常常不足以决定动作：物体已被挪走、上一次尝试失败、某段子任务已完成，这些都不在画面里，控制问题从瞬时观测看就是非马尔可夫的。现有策略用三类办法近似：堆叠最近若干帧或用固定长度 action chunk；检索过去的 episode；引入显式记忆结构。作者指出的卡点是：多帧与局部上下文方法绑死在手工选定的时间窗口上，窗口外的证据拿不到。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">PSM（Policy-Sufficient Memory）是一个与 base policy 联合训练的模块，把记忆当作紧凑的策略条件状态，而不是全历史缓存。记忆本身是 32 个 slot、每 slot 2048 维的矩阵，每个 episode 从可学习的空记忆矩阵开始，状态维度与 episode 长度无关。每步流程分三段：先用 16 个跨时间共享的 event query 通过 cross-attention 从多模态 encoder 特征里抽出少量 event token，作为写记忆前的瓶颈，滤掉感知冗余。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">仿真用 RMBench 的 9 个双臂非马尔可夫任务，按 Task Memory Complexity 区分单一持续线索 M(1) 与连续变化的中间状态 M(n)，每个任务 50 条演示、100 次随机种子评测。Diffusion Policy 从 5.8% 升到 26.6%（+20.8 个百分点，9 个任务全部上涨）；Mem-0 从 39.2% 升到 48.2%（+9.0 个百分点），Mem-0+PSM 总平均在对比方法中最高，并在 9 个任务中的 6 个取得最佳。其余基线为 ACT 5.9%、MemER 8.7%、X-VLA 9.8%、π0.5 10.4%、MemoryVLA 19.4%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">该收益在无记忆的 DP 和有记忆的 Mem-0 两种底座上都成立，说明机制与具体策略架构解耦。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">提出 policy-sufficient memory 的表述，把记忆定义为面向动作预测的有界策略条件状态，而不是历史重建或检索库，推理占用与 episode 长度无关。
+接口上只在动作解码器注入记忆，保持 base policy 的观测、指令与动作参数化不变，可与 DP、Mem-0 等不同底座联合训练。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">其次是依赖上层规划模块：Mem-0+PSM 在 Press Button 上因计数错误给出错误按压指令，成功率 0%，而不用规划模块的 DP+PSM 有 2%，说明记忆无法修正规划错误。可补的缺口：验证只覆盖 RMBench 一个 benchmark 和 AgileX PiPER 一个真机平台，真机仅 3 个任务、每任务 40 次试验；消融只在 3 个任务、只用 Mem-0 底座完成；每任务仅 50 条演示，属小样本。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.05151v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.05151v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.05027">
+  <div class="t">PEACH: Grasping Fast, Accelerating Objects with a VLA and High-Speed Vision</div>
+  <div class="meta">Taiga Ohbe, Taku Senoo, Atsushi Konno · 6 pages, 3 figures, 2 tables. Preliminary version; under review</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>面向快速移动与加速物体的 VLA 抓取，PEACH 用高速视觉运动特征加异步动作专家，把恒速成功率从最强基线 15.0% 提到 86.9%。目前仅 MuJoCo 仿真，真机待验证。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">仓库和工厂用传送带抓取物体，交叉带分拣机速度已达 2.5 m/s。问题在于抓取大多只在约 1 m/s 以下评估，PUMA 在 0.5-1.5 m/s 未见最高速下只有 18%；更快的物体主要靠击打或空中接住，这两种任务容错大得多——抓取要求夹爪在 3D 中一直对准直到手指闭合，1.8 m/s 下 1 cm 误差只对应 5.6 ms。作者据此假设瓶颈在感知：H1，显式估计物体运动状态；H2，高速率观测直接送入动作生成，让估计保持新鲜。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">冻结的 VLM 以 10 Hz 把指令、两路相机图像和本体感受编码进 KV cache 作为任务上下文。快通路由（A）（B）组成：（A）顶部和腕部 512×512 相机以 500 fps 采图，ResNet-18 编码器冻结且两相机共享，每路接 1×1 卷积到 32 通道加空间 softmax 输出 32 个关键点，作为 token 进动作专家；（B）64 隐藏单元的 LSTM 读顶部相机最近 10 帧（18 ms）关键点及帧间差，输出运动特征 m，训练时用辅助损失从 m 回归物体位置和速度，推理时丢弃该投影。（C）异步 flow-matching 动作专家生成 H=50 的 7 维动作块（末端线速度、角速度、夹爪），每 10 ms 做 5 ms 的 warm start（平移上一块、重新加噪到 flow time 0.85、积分一步），新 KV cache 到达时做 21 ms 的 reset（从噪声积分 10 步），平均动作年龄 14 ms。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">MuJoCo + robosuite，FR3 加 Robotiq 2F-85 从传送带抓物体并抬高 12 cm，带速 0.1-1.8 m/s，加速条件 |a| 为 0.5-2.5 m/s²，物体为 Google Scanned Objects、YCB、RoboCasa 的 109 个网格，专家生成 28,800 条移动和 3,240 条静态演示。对比 8 个 VLA 与 WAM 基线，各方法实测延迟按仿真步注入。PEACH 恒速 86.9%、加速 89.3%（三种子均值），最强基线 VLA-Feedback 15.0%、VLASH 13.3%，同配方 SmolVLA 只有 14.0% 和 12.7%；仅 50k 步的 PEACH 仍在每个速度上高于全部基线，最高速 1.8 m/s 时降到 53%（专家 89%）。H1 消融：去掉 LSTM 移动物体跌到 11.7%/15.6%，静态几乎不变（84.3%），夹爪闭合时平均落后 4.5 cm 而 PEACH 为 -0.1 cm。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">仿真结果支持这一解释——PEACH 在 1.8 m/s、2.5 m/s² 内全面超过八个基线，H1 与 H2 的消融方向都与预测一致。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">用 LSTM 把关键点历史编码成受位置、速度监督的运动特征，绕过 VLM 直接送进动作专家，把动作年龄压到 14 ms。异步 flow-matching 动作专家用 reset 与 warm start 两种模式并行，约 100 Hz 刷新动作块。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">最大缺口是 sim-to-real：真实相机的额外延迟没有计入仿真延迟，辅助标签依赖仿真真值。未见物体掉约 30 点，说明泛化仍受训练物体分布限制。真机实验只是计划，论文是 6 页的 preliminary version，仍在审稿。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.05027v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.05027v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.06199">
+  <div class="t">Toccata: Scaling Dexterous Hand-Object Tracking with Physics Simulation Gradients</div>
+  <div class="meta">Tianhao Zang, Pengfei Zhou, Hanyu Zhou 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>Toccata 用接触平滑的世界模型梯度训练灵巧手-物跟踪策略，Hard-50 任务成功率 52.1% 超 PPO 的 46.4%。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">从人类手-物交互数据学习机器人灵巧操作是核心难题；运动学重定向忽略力，会带来手指穿透和物体漂浮，因此每条演示必须由仿真里的物理控制器复现。现有通用跟踪器从单轨迹优化发展到覆盖上千条轨迹的单一策略，但几乎都从标量奖励里用无模型强化学习（RL）训练，采样梯度的噪声随 52 个动作维度和时间跨度增大。作者试过裁剪极端值来处理，这招在人形机器人罕见落脚时够用，但在物体场景未经检验——不裁剪的精确梯度在本实验中成功率低于 1%，直接套用 SuperMimic 也只有 11.9%。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">Toccata 是参考条件（reference-conditioned）的通用灵巧手-物跟踪策略，核心洞见是接触一经平滑，物理仿真梯度就能穿过接触存活。方法由三块构成。第一，以物体为条件的接触力矩（contact-wrench）世界模型：网络只预测手和桌子对物体施加的净接触力/力矩，再经 Newton–Euler 方程解析积分得到下一物体状态，位置和旋转留一个小修正项吸收积分器差异；重力、惯性、刚体运动学由已知物理处理，免得网络从头学这些，只学接触效应。第二，接触前 signed-distance（SDF）引导：SDF 的梯度在指尖碰物之前就把它朝表面推。世界模型用 k=8 步自回归窗口拟合接触力矩；冻结世界模型，把 H=16 步想象回报反传到策略。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">Hard-50 双手任务上 Toccata 成功率 52.1%，PPO 46.4%，算力约为后者一半；3.2 GPU 小时就超过 PPO 最终成功率，快 8.5 倍。训练 20 条轨迹时达到 DexMimic 最终成功率所需算力少 28 倍，1,425 条时少 12 倍；用 1,425 条轨迹预训练后微调 20 条未见轨迹，达到 DexMimic 微调最终成功率快 72 倍，从零训练仍快 33 倍。零样本泛化随数据扩展：20 条到 1,425 条，L3 未见物体成功率从 13.5% 升到 17.6%。梯度诊断在五个接触相位上测世界模型梯度与模拟器平滑梯度的校正余弦，为 0.59–0.89，自由运动最高、接触断开最低。消融在同一世界模型上换 PPO 损失 19 个百分点；停止接触切换处梯度降 7.1%；混入零阶梯度降 3.1%；去掉物理上下文 ξ 降 3.9%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明了接触平滑后的世界模型梯度能替代无模型 RL 的采样梯度，在灵巧手-物跟踪上以更低算力取得更高成功率；同一世界模型换 PPO 损失 19 个百分点，说明增益来自梯度路径本身而非世界模型。结论的适用范围是仿真中的双手灵巧跟踪：一个策略覆盖 1,425 条训练轨迹，零样本泛化随训练轨迹数增加而提升。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是首次把物理仿真梯度用于灵巧手-物跟踪，证明梯度能穿过接触，替代无模型 RL 的采样梯度。二是提出以物体为条件的接触力矩世界模型，只用预测接触力矩驱动物体、已知物理用 Newton–Euler 解析处理，配合 SDF 接触前引导。三是提出按接触相位分解的梯度诊断，配合 1,944 条轨迹、107 个物体的随机动力学评估，量化了各相位梯度保真度。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者承认的局限：只在仿真中验证，尚未上真机；失败集中在早期抓取——98% 失败 rollout 提前终止、64% 在前四分之一，48% 的轨迹从未成功。零样本泛化在中等新颖度以上低于 5%，差距归因于世界模型覆盖范围。此外，论文未讨论代码与数据是否开源，未给出推理成本，也未做真实世界噪声感知输入的实验。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.06199v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.06199v1" target="_blank">PDF</a></div>
+</article>
+  <h2>飞行器</h2>
+  <article id="2612.05193">
+  <div class="t">PalmEV: Edge AI for Confined-Space Navigation on a Palm-Sized Drone Using Monocular Embedded Event-Based Vision</div>
+  <div class="meta">Zhitao Yu, Ebrahim Aleem, Aiqi Hu 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>手掌级四旋翼用单目事件相机（只报亮度变化）加 0.6 TOPS NPU，机上 10 Hz 估深度转向，45–135° 转弯成功率 100%。整机 56.9 g，比此前事件相机平台轻一个数量级以上。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">无人机缩小后，机体制造不再是瓶颈，卡点在航电与感知架构。Introduction 给了三条具体痛点：尺度降到昆虫级后，发光式测距（emissive rangefinder）这类主动传感器在重量、功耗、算力上都太贵，被动视觉才是生物启发的替代；此前带事件相机的飞行平台分别是 1000 g、720 g、约 750 g、约 780 g，比昆虫尺度重一到两个数量级，作者于是用手掌级平台加受限走廊导航做验证。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">PalmEV 的硬件是 Prophesee GENX320 单目事件相机加 OpenMV Cam N6 板（STM32N6，0.6 TOPS NPU、4 MB RAM，片上仅 1792 KiB 留给中间 activation），装在 Brushless Crazyflie 2.1 加 Flowdeck 上：飞行器 39 g，视觉载荷约 18 g，整机 56.9 g。
+数据流是一条直线：事件流压成 320×320 的 ternary event mask（TEM，每像素只保留最近一次事件的极性，取 -1/0/1）→ U-Net 编码器—解码器预测度量深度 → 深度图左右各取最外 100 列求和、比较哪侧更远 → bang-bang 输出 ±30 deg/s 偏航角速度 → β=0.6 一阶滤波 → 飞行控制器负责稳定前飞。感知链约 10 Hz，与 500 Hz 姿态环解耦。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">真机测试在未进入训练集的棋盘格走廊进行，每个角度、每个方向各 10 次，初始航向偏差最大 60°。Configuration 1（上采样后加 ReLU、转向只用中央 120 行）在 45° 双向 100%，90° 左 80%、右 40%，135° 双向 0%；Configuration 2（去掉该 ReLU、转向用全 320 行）在 45°/90°/135° 双向全部 100%，但两处改动同时生效，作者明确未分离各自贡献。
+深度 δ1&lt;1.25 为训练 92%、验证 89%、测试 66%。消融：基线 3.34 M/51.27 ms/89.3%；减一对编解码 0.83 M/44.26 ms/80.4%；加一对 15.7 M/76.85 ms/92.5%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明了两点：一是 56.9 g、0.6 TOPS、4 MB RAM 的手掌级平台，用单目事件相机加量化 U-Net 就能闭环跑通受限空间导航，感知链约 10 Hz、平均只多耗 39 mW，全程机载不依赖外部计算。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">做出了目前最轻的带事件相机飞行平台，整机 56.9 g，比此前 720–1000 g 级平台轻一个数量级以上。
+面向 0.6 TOPS NPU 的整套软硬件协同：MicroPython Viper 预处理、卷积上采样替代转置卷积、非对称编解码减 activation、QAT 量化。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">135° 大转角在 Configuration 1 下完全失败，说明策略对感知区域与激活函数改动很敏感。可补充的缺口：测试集 δ1 仅 66% 且分布很宽，每个条件只有 10 次试验，统计强度有限；Configuration 1/2 两处改动耦合，没有单因素消融；1340 mW 瞬时峰值对更小平台的供电设计仍是硬约束；代码与 3D 文件标注为接收后放出，目前无法复现。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.05193v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.05193v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.06188">
+  <div class="t">Autonomous navigation of interconnected tethered drones in a partially known environment with obstacles</div>
+  <div class="meta">Michele Bolognini, Danilo Saccani, Fabrizio Cirillo 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>离线构型优化加MPC，让三机串联的系留无人机在未知障碍中避障飞行，单步求解0.23秒。缆绳负责供电与通信；目前仅仿真验证，避障保证只对静态障碍成立。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">系留多旋翼系统（STEM）把多架多旋翼用电缆串联，电缆从地面持续供电并提供全连通的快速通信，换来远超机载电池的滞空时间。代价是各机被缆绳强耦合：航程受缆长上下界约束；缆绳本身不可控，却必须和机体一样避开障碍；作业环境往往只有先验的标称障碍模型，真实障碍可能不同，且只能靠量程有限的传感器看到。单机轨迹生成已有 MPC、A*、势场等成熟做法，多机系留则多是张力控制或固定/可伸长缆的设计，作者此前的工作也只处理完全已知的环境。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">离线部分解一个非线性规划：代价是末端机到目标 P_goal 的加权距离加上相邻机间距之和；约束要求相邻两机连线上的任意凸组合点都落在椭圆包络障碍外（留安全距离 ε）、缆长在上下界内、高度有下限。障碍按垂直方向等截面处理，规划实际在平面内完成。
+在线每架机配 GPS/IMU 与 360° 二维 LiDAR（M=2π/α_s 束，量程 R_L）。再解有限时域最优控制问题：模型为各机解耦的双积分器，约束含加速度、速度、高度上下限、位置落在 D_i∩D_{i+1}、缆长上下界（下限为非凸二次）与终端零速，非凸 QCQP 用 IPOPT 求局部解。当前问题不可行时 Algorithm 1 回退到最近可行时刻 k* 的安全集。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">验证全部在 MATLAB 2021a 仿真里完成（Intel Core i7 2.8 GHz、16 GB），系统为三架无人机加地面站，在线 MPC 采样时间 T_s=0.5 s。
+离线规划在多个不同目标点上都能求出可行构型；作者给了一个反面例子：目标取 (14,8) 时因缆长限制不可达，说明该模块能判断可达性。
+在线跟踪方面，环境中加入先验未知障碍后系统仍收敛到期望构型，长机最终仍落在 P_goal；由于新障碍可能让原最优构型不再可行，实际收敛到略有差异但仍把长机留在目标点的构型。仿真使用 [4] 的非线性无人机与缆绳模型，作者称全程未观察到碰撞。含非凸二次约束的 MPC 平均求解时间 0.23 s，作者认为该量级可用于安全关键场景，并指出约束最多只涉及相邻两机，理论上可拆到各机板载计算机协同求解。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明了：把缆绳避障显式写进离线规划与在线约束之后，串联系留无人机群可以在只有标称先验模型、真实障碍未知且传感器量程受限的环境里，从任意可行初始构型收敛到使长机到达目标的构型。结论的适用边界由作者自己划定：未知障碍须是静态的、障碍须垂直等截面、控制导向模型与真实系统的失配须可控。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把缆绳安全写进离线 NLP：约束相邻机连线上的整段（而不只是机体点）位于椭圆障碍外并留 ε 裕度。提出新的自由空间凸近似流程：合并相邻两机 LiDAR 读数、LP 求最大内接椭圆、顶点迭代外扩，所构造的多面体由构造保证包含当前两机及其缆绳。设计带 k* 回退的滚动时域策略，在安全集随时间变化、标准 MPC 递推可行性失效时仍保证每步有可行解，并给出避障不变性证明（Lemma 1）。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述：在线用的是解耦双积分器模型，与真实非线性系留系统有失配，只靠仿真观察到未碰撞，未做失配量化或鲁棒处理；可行性与避障保证只在障碍静态但未知时成立，动态障碍需额外假设，作者称在研；障碍被假设为垂直等截面（等效无限高），复杂三维障碍要借用前作的方法；缆长上下界不计缆绳下垂，上限须取保守值；非凸 QCQP 只用 IPOPT 求局部极小。此外，全文结果均来自仿真，没有真机飞行数据；未给出跟踪误差、收敛时间等量化指标。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.06188v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.06188v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.05903">
+  <div class="t">Minimum-Fuel Spacecraft Trajectory Design Considering Control Allocation with a Constrained Pointing Profile</div>
+  <div class="meta">Dustin Sims, Artur Wolek · 33 pages, 13 figures</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>针对指向约束控制分配燃料偏差，提出顺序外环与一体化优化两法，燃料8.2911→8.0161。仅仿真验证，需反作用轮力矩不超限、单圈转移并保持零指向误差。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">传统航天器轨道转移按Lambert脉冲解、有限燃烧、推力器分配的顺序迭代提高保真度；每次任务都要重新做，耗时且难适应环境、任务或执行器变化。作者指出两个具体问题：一是考虑姿态和推力器布局后，分配阶段可能让多台推力器同时点火、推力分量相互抵消，实际推进剂消耗高于有限燃烧预测，质量偏差又影响终端状态精度；二是指向约束下某些惯性推力方向只有在特定姿态才能实现，有限燃烧参考推力在部分轨迹上无法达到，出现推力不足。表1对比显示缺少同时包含6DOF二体动力学、推力器分配、反作用轮力矩限制和传感器boresight约束的轨道转移工作。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">论文用直接单打靶优化，状态含二体Kepler平移、四元数姿态和欧拉转动动力学；优化变量p是BCB向量的9个分量，即两次燃烧时间、滑行时间和各段推力分量。推力器分配用最小二乘求各推力器油门β，反作用轮力矩由推力器力矩和指向约束的feedforward力矩决定，并受最大力矩限制。Approach A保留传统顺序框架：内层用fmincon优化有限燃烧，外层姿态感知地迭代降低有限燃烧求解器使用的最大推力T_max，使指向约束下可实现的推力不超过实际能力，直到反作用轮力矩和指向误差满足；分配阶段仍按有限燃烧给出的燃烧时间执行。Approach B把推力器分配和反作用轮力矩约束直接放进优化器，让优化器“看到”分配，从而可搜索更低燃料解。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">在LVA+ACS的Example1中，Hohmann理想脉冲耗燃料7.8126 kg，有限燃烧7.8135 kg；Approach A收敛到8.2911 kg，位置误差(5.0,11.7)m，耗时5.33s；Approach B热启动8.0161 kg，零位置误差，570.26s；B冷启动8.3535 kg。A到B热质量减少3.32%，但B慢106.99倍。仅ACS配置下，A为11.9469 kg，位置误差(13.1,29.8)m，7.51s；B热11.9105 kg，零误差，595.45s。Example2把boresight旋转20°，A为17.1982 kg，位置误差(22.9,44.9)m，13.48s；B热11.5383 kg，零误差，783.82s，比A少32.91%燃料，但慢58.15倍。浪费推力比例：Example1 LVA+ACS的A为1.45%、B热1.67%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">结论是：两种流程都能在保持零指向误差下完成小轨道转移。Approach A计算快，但会多耗燃料且终端有米级位置误差；Approach B热启动零位置误差、燃料更省，代价是计算时间高一个量级以上。Example2中LVA推力器不再对准最优推力方向时，B热相对A省32.91%燃料，说明把分配纳入优化器能发现顺序法看不到的可行解。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是给出直接打靶优化公式，把推力器和反作用轮分配、饱和限制、零指向误差约束同时写进轨迹优化。二是提出姿态感知外环，迭代调整有限燃烧求解器的最大推力T_max，以补偿指向约束造成的推力不足，使顺序解可飞。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者明确说只约束反作用轮最大力矩，不考虑最大角动量，因此并非所有转移都能零指向误差；不考虑多圈轨道转移；保持零指向误差过于严格，未来会放松为有界非零误差。实验只在仿真中做，用MESSENGER简化布局和两个boresight方向，没有真机或在轨验证；没有给出收敛性证明；成本函数权重未优化；Approach B冷启动在Example2不收敛，显示对初值敏感。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.05903v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.05903v1" target="_blank">PDF</a></div>
+</article>
+
+  <footer>上一期：<a href="https://guff99.github.io/paper-radar-site/daily-2026-12-05.html">2026-12-05</a></footer>
+</div>
+</body>
+</html>
