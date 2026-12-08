@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>论文日报 2026-12-09</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: 0.5px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  h2 {
+    font-size: 17px;
+    margin: 32px 0 12px;
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  article {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    scroll-margin-top: 16px;
+  }
+  article:target { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .t { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+  .tldr {
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .tldr b { color: var(--accent); }
+  .overview {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .overview-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  .detail { margin-top: 4px; }
+  .sec {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    padding-left: 9px;
+    border-left: 3px solid var(--accent);
+  }
+  .sec-body, .detail-para { margin: 0 0 10px; white-space: pre-wrap; }
+  .fail { color: var(--warn); }
+  .links { margin-top: 10px; font-size: 13px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>论文日报 2026-12-09</h1>
+    <div class="sub">每日 arXiv 精选 · 计算机 / 具身智能 / 飞行器</div>
+  </header>
+
+  <h2>计算机</h2>
+  <article id="2612.11290">
+  <div class="t">Post-Answer Rumination, Not Long Reasoning: Same-Trace Steering for Large Reasoning Models</div>
+  <div class="meta">Yee Zhing Liew, Anwar P. P. Abdul Majeed, Andrew Huey Ping Tan · Accepted at AAAI 2027 (Main Track)</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>RIFT（免训练激活引导）用同轨迹对比学出收尾方向，专削答案稳定后的冗余推理；跨模型与推理域多数设置下缩短生成并保持或提升准确率，但文中未给出量化结果。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">大推理模型靠长链推理在数学、代码、科学题上提升表现，强化学习可验证任务又鼓励模型搜索、验证、修订。问题在于，答案已经稳定后模型仍会继续检查、重述、重算，形成 post-answer rumination（后答案反刍）；作者把成功轨迹拆成 productive solving、answer convergence、post-answer rumination、final-answer emission 四段，并在 GSM8K 与 AIME 上展示后答案片段可占生成 token 的可观份额，AIME 虽需要更多有效求解，但仍存在后答案延续。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">Phase 1 做 trace gating 与隐状态抽取：先用正则答案模式和任务 normalizer 找候选答案 span，只有最终答案正确、推理块内早先出现与 ground truth 匹配的 conclusion-like answer span、答案 token 在 teacher-forced replay 下低熵、候选后不久出现 checking/verification/reconsideration 等 reflection marker、后续延续足够长、且之后显式答案提法保持一致，轨迹才进入方向构建集。Phase 2 构建方向：主对比是同一轨迹内 E_i 与 R_i 的层均值状态差，辅助对比是两窗口的有限差分位移差，位移项经相邻差分 telescoping 后等于窗口端点位移除以步数；Phase 3 在选定 transformer 层挂 activation hook，解码时把当前 final-position 隐状态加上 λ 倍当前隐状态范数乘以 RIFT 方向。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">实验设置上，每个模型只从 GSM8K training rollouts 提取一个 steering direction，然后固定用于所有 downstream benchmarks；定性证据来自 Figure 8 的 GPQA-Diamond 完整生成：vanilla 与 RIFT 都推导出 lifetime-broadening 阈值并选对选项，但 vanilla 在答案已获支持后反复重开 resolution criterion，RIFT 的重复 reconsideration 更少。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明可以把“答案稳定后的冗余延续”单独作为干预目标，而不必全局压缩推理长度；用同一轨迹内的反刍态与收尾态对比，能得到一个跨域复用的 finalization 方向。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把 post-answer rumination 形式化为 answer-conditioned 生成阶段，把冗余延续与有效推理长度分开。提出 same-trace steering estimator，用同一轨迹的 rumination 窗口与 exit 窗口做对比，降低跨样本任务与答案内容变化对方向的污染。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">可见全文的实验表格与 baselines 细节被截断，主实验具体数值、消融和 premature-finalization 实际发生率均未给出，无法判断方法相对现有 early-stopping 与 latent-steering 方法的真实收益。方向仅从 GSM8K 成功轨迹提取，跨域评估虽覆盖数学、科学和代码，但具体模型数量、数据集规模与失败案例未给。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.11290v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.11290v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.11383">
+  <div class="t">AVCache: Cross-Modal-Aware Diffusion Caching for Fast Audio-Video Generation</div>
+  <div class="meta">Jiahao Tian, Qingsong Xie, Zhifeng Li 等 · Accepted to AAAI 2027</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>AVCache 用音视频流的算力不对称做免训练缓存，把 AV-DiT 采样加速 2.28 倍。在 LTX-2 上该加速下 PSNR 25.84、AV 对齐 JavisS 0.</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">AV-DiT（双流扩散 Transformer，同时去噪视频与音频 latent）是当前联合音视频生成的主流，但一次采样要跑几十步双流前向，延迟直接卡住部署。第二个痛点是两路极不对称：audio 只占一步延迟的 4.4%（LTX-2）与 1.3%（Ovi）。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">AVCache 把去噪分三段：warm-up（默认前 20%，即 40 步中的 8 步）保持全同步计算，为 Kalman 滤波器提供无偏初始化，并取最后一次 V2A attention 图作为 AV-critical token 快照；
+其一是 CAS（Coupling-Preserving Asynchronous Schedule）：audio 每步全算只需约 9.7 ms，因此音频每步都算、只缓存 video。视频复用步上音频拿不到新的 V2A 残差，AVCache 不缓存每层 video 的 K/V（显存代价大），而是缓存每层 V2A cross-attention 加到音频上的残差，复用步逐层直接注入，保住跨模态条件通路。
+其二是跨模态感知跳过判据：视频自身误差用 Kalman filter 在线跟踪输出/输入变化比（线性高斯状态空间，Q=R=0.05）预测输出漂移。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">主实验在 LTX-2 与 Ovi 上，附录把方法迁到 JavisDiT。默认 40 步、warm-up 20%、两步 refinement、τ=0.25、ρ=0.5、Q=R=0.05，单卡 B300 测端到端时延。延迟账本：LTX-2 一次全算前向约 330 ms，其中 V2A attention 14.9 ms、A2V 15.1 ms、整条 audio 流 9.7 ms，Kalman 更新与门控远小于 1 ms；token 步的重要度打分约 18 ms、gather/scatter 约 29 ms，但省下约 116 ms FLOPs，token 级净赚约 12% 生成速度。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">只要在复用步注入 V2A 残差、并用只依赖 timestep 的耦合曲线估计跨模态误差，就能在 2.28× 加速下把视频、音频与音画对齐的退化压得很小。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">二，CAS 用逐层 V2A attention 残差替代缓存 video K/V，在更小显存与计算下维持音频的视觉条件。四，用 V2A attention 免费定位 AV-critical token，把缓存从 step 级推进到 token 级。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">显存换速度明显：LTX-2 上常驻缓存比原模型多约 8 GB，峰值 48.9 GB 对 40.8 GB；关掉 token 级可降到 41.6 GB，但损失约 11% 加速。耦合表须按 backbone 用 8 条 prompt（几 GPU 分钟）校准，并非完全即插即用。AV-critical token 在最后一个 warm-up 步冻结，与后续重采样图的一致性随步数衰减（rank correlation 从 step 16 的 0.90 降到 step 32 的 0.74）。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.11383v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.11383v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.11552">
+  <div class="t">TEMPURA: TEMPoral Understanding via Rerouting of Activations to Deeper Layers in Video MLLMs</div>
+  <div class="meta">Keanu Nichols, Dahye Kim, Zhuoqi Chen 等 · 32 pages, including supplementary material. Project page: https://kmn5409.github.io/tempura/</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>视频MLLM中间层时序信号最强、末层被稀释；TEMPURA用110万参数把中间层特征转成relay token送入冻结LLM，八基准均值30.23%→38.15%，主干全冻结。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">现有补救要么改架构（加 temporal attention 模块，如 TG-Vid、STAVEQ2），要么付训练代价（时序监督微调、强化学习 ArrowRL、免训练参数合并 MERIT）。作者用线性探针在 Arrow-of-Time（判断视频正放还是倒放）任务上逐层探测，发现 InternVideo2-Chat-8B 第 11 层准确率 81.5%，末层第 38 层只剩 56.5%；frame-centric 的 Qwen2.5-VL 与 InternVideo2.5 则全程接近随机。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">方法名 TEMPURA（TEMPoral Understanding via Rerouting of Activations），主干全冻：视觉编码器、connector、语言解码器都不动，只训一个路由器，1.09M 参数，约为 8.47B 的 InternVideo2-Chat-8B 的 0.013%。流程是先用 AoT 探针选层（InternVideo2-Chat-8B 取第 11 层，VideoChat2-Mistral-7B 取第 5 层），路由器把这些中间层 patch 特征映射成 S 个 relay token，再与 connector 输出的 native visual token 拼接送入解码器。Attn-Pool 用 4 个学习 query 在帧内做 attention pooling。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">在 8 个时序推理与视频理解 benchmark 上，InternVideo2-Chat-8B 平均提升最多 8.2 点（Avg-8 30.23%→38.15%，AoT-PsyPhyBench 48.49%→85.68%），VideoChat2-Mistral-7B +5.1 点，frame-centric 的 Qwen2.5-VL-7B +3.1 点（Frame-MLP 四 token：Avg-8 36.82%→39.87%，AoT-PsyPhyBench 47.74%→57.29%）。消融给出三条硬证据：探针选层比末层路由在 AoT-PsyPhyBench 上高 24.4 点，用 CLIP 特征做 relay token 落后 29.2 点。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">二是这份信号能被一个 1.1M 参数的旁路路由器重新送回冻结的 LLM，换来实打实的准确率。适用范围被限定在两个 video-centric 模型的主实验，frame-centric 的 Qwen2.5-VL 只做固定选层的补充验证。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一，把线性探针从可解释性工具变成设计依据：用 AoT 探针逐层打分选层，并验证结论对 8 种探针架构和 shuffled-frame 任务都成立（layer 11 比 layer 38 高 11.8–34.2 点）。四，给出机制级证据：影响集中在 32 个 decoder head 与 5%（102/2048）高注意力中间 token 上。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自己承认的一处：Qwen2.5-VL 上 8-token 与 4-token 配置同时改变了空间池化和 token 数，无法单独隔离 token 数的影响。更明显的边界是：探针只在 video-centric 编码器上有效，frame-centric 编码器在 AoT 探针上接近随机，因此 Qwen2.5-VL 只能用固定第 15 层，选层缺乏依据。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.11552v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.11552v1" target="_blank">PDF</a></div>
+</article>
+  <h2>具身智能</h2>
+  <article id="2612.11084">
+  <div class="t">The Blind Skateboarder: Unlocking Dexterous Robotic Skateboarding via Interactive Perception</div>
+  <div class="meta">Aditya Bhatt, Ansh Prakash, João Carvalho 等 · Manuscript accepted at the CoRL 2026 workshop on Contact-Rich Loco-Manipulation. Project webpage: https://aditya.bhatts.org/TheBlindSkateboarder</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>仅靠本体感知的人形机器人学会八种滑板动作，funneling 课程把随机初始脚位收敛到技巧站姿，仿真四个技能成功率 73%–91%。定量只在仿真四技能，真机八技能仅定性展示。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">已有机器人滑板研究集中在平衡、推进与转向，而滑板的定义性内容是技巧（tricks），作者称此前没有机器人系统尝试过。技巧难在三点：每个动作要求不同的脚部构型；接触序列必须精确计时；高速运动加自遮挡让视觉追踪不可靠。另一侧，现有人形机器人的动态全身动作大多只与静态支撑（墙、台阶、平台）交互，操作任务又默认可以拿到物体外部状态；滑板却是欠驱动的，板子随每一次接触而移动且常被遮挡。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">硬件平台是 Unitree G1。策略观测只有 5 步本体感知历史：关节位置与速度、IMU 读数、上一时刻动作；输出 50 Hz 期望关节位置，由底层 PD 跟踪，部署时不使用板姿态、视觉、marker、触觉或力/力矩。作者把起动作前脚必须到达的板相对构型称为 foothold。八个技能各自训练成一个 DeepMimic-style 参考模仿策略，用 PPO 在 Isaac Lab 中优化：参考动作提供带相位的全身目标，训练时只有 asymmetric critic 看得到含真实板状态的特权信息，并随机化电机增益、机身与板动力学、摩擦和传感器偏置。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">定量评估集中在四个技能，各从 100 个随机初始条件出发，成功率分别是 mounting 75%、manual 89%、ollie 91%、pop shove-it 73%（判据：任一脚不触地、骨盆倾斜不超过 45°、骨盆不低于 0.5 m）。pop shove-it 的过程是 1 s idle 找脚位、1.7 s 执行、约 0.3 s 腾空，左脚接板后双脚落地；100 次试验中 73 次稳定落地。诊断估计器显示，找脚位阶段板的定位误差从平均 11 cm 降到 2 cm 以下，腾空时脚板失去接触误差上升，落地后再降。干预实验把板加长 1 m，从板头出发的策略在 6 s idle 内用 3.3 s 走到另一端取得 tail 脚位、全程没踩空。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明的是：纯本体感知足以支撑人形机器人对欠驱动滑板做灵巧全身操作，八个技能能装进同一个库。其次，funneling curriculum 把只能从参考初态起手的模仿策略，变成从多样初始状态进入窄脚位的漏斗。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一，据作者所知首个能执行滑板技巧的人形系统，并给出八技能的统一定义与真机部署。二，完全依赖本体感知：观测只保留本体感知历史，把视觉、marker、触觉、力矩全部拿掉，用接触造成的指令与实现差异当信息源。三，funneling curriculum 这一流程性设计，把窄的参考模仿策略改造成能主动找脚位的策略。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者承认的局限：定量只在仿真里对四个技能（mounting、manual、ollie、pop shove-it）做随机评估，另外四个只在真机定性展示；真机定量评估与技能串联（skill sequencing）仍在进行、留待后续工作。我补充看到的缺口：八个技能是彼此独立的策略，没有任何技能间切换的量化结果；funnel curriculum 的关键超参（idle 时长、复位分布放宽节奏）全文未给出消融。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.11084v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.11084v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.11705">
+  <div class="t">ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model</div>
+  <div class="meta">Lifang Liang, Leiyao Cui, Lecheng Ruan 等 · Project page: https://contactforge.github.io</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>ContactForge 共享以接触为中心的世界模型，手内旋转训练耗时从 0.43 降到 0.10 GPU-h，适用于人类演示到仿真的灵巧操作，但未做真机验证。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">灵巧手相比平行夹爪操作能力更强，但高维动作空间和复杂手物交互使技能获取格外困难；现有流程通常先用 HOI 捕捉与运动重定向把人类演示转成机器手参考轨迹，再用 model-free 强化学习训练跟踪策略。作者在 Introduction 中指出两条具体痛点：一是 ManipTrans 等工作用 PPO 把物理交互知识隐含在策略参数里，与跟踪策略纠缠，跨演示无法复用，相似的接触动力学被反复学习；二是这种模式难以支撑大规模演示下的可扩展性，每来一条新演示几乎都要从零重新学一遍物理交互。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">ContactForge 由一个共享的、以接触为中心的可微世界模型加若干演示专属策略组成。核心是把接触状态显式纳入世界模型的条件与预测输出：接触状态是手网格 K 顶点到物体网格的逐顶点距离场，属于连续表示而非二值接触，因此能统一编码接触建立、维持、释放的几何变化，并保持跨对象的语义一致。各策略滚出的经验汇入共享 replay buffer，世界模型用多步预测损失（状态 + 接触 + 辅助头）更新。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">DexHOI 的 100+60 条轨迹，IK 重定向为参考。联合学习（80+52 条，表 I）：pick-and-place 上 ManipTrans 97.5%/1.37 GPU-h，SuperMimic 100%/0.18，w/o Contact 100%/0.12，ContactForge 100%/0.06；in-hand rotation 上 SuperMimic 84.6%/0.43，w/o Contact 80.8%/0.12，ContactForge 88.5%/0.10。增量学习（20+8 条，表 II）：pick-and-place 均 100%，ContactForge 0.033 GPU-h、w/o Contact 0.035、SuperMimic 0.095；in-hand rotation 上 ContactForge 100%/0.034，另两者均 87.5%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明手物接触动力学是可跨演示复用的知识接口：共享它可把联合学习成本降下来，复用它能降低新演示的边际学习成本。结论在接触频繁的 in-hand rotation 任务上最明显（联合学习 88.5%/0.10 GPU-h vs SuperMimic 84.6%/0.43），在 pick-and-place 上更多体现为加速收敛而非最终精度提升。</p>
+  <h3 class="sec">五、创新点</h3>
+  <h3 class="sec">一、把接触动力学作为跨演示共享的物理知识抽象，与演示专属策略参数解耦，跳出 model-free 端到端把交互知识塞进策略权重的老路。二、用连续逐顶点距离场做手中心接触表示，比二值接触能表达接触区内外的几何变化，且跨对象保持语义一致。三、在单个共享可微世界模型中同时预测状态与接触，并让各策略通过想象轨迹反传优化，实现共享动力学与专属策略的组合。四、在增量技能获取设置中验证学到的接触动力学可迁移到新演示，而不仅是联合训练更省。</h3>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">全文没有 Limitations 章节，以下从实验范围推断：只做了仿真验证，没有真机实验；数据全部来自 DexHOI 一个数据集；任务只有 pick-and-place 与 in-hand rotation 两类，未覆盖工具使用、多物体交互等更复杂接触；未与 diffusion policy 等较新的模仿学习基线对比。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.11705v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.11705v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.10228">
+  <div class="t">Game Agents Are Zero-Shot Robot Agents: Gamified Embodiment Alignment for Contact-Rich Manipulation</div>
+  <div class="meta">Zhiyuan Xu, Yaosheng Liu · 11 pages, 6 figures, 7 tables, 1 algorithm. Preprint</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>冻结的 9B 游戏智能体经 Game2Bot 接口对齐后零示教操作，空间任务成功率从 0% 升到 90.0%。游戏智能体指在商业 3D 游戏上端到端预训练的操作模型；结果均在仿真，真机路径尚未验证。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">VLA（把视觉输入直接变成机器人动作的模型）以及 ACT、Diffusion Policy 等模仿学习策略能做到域内灵巧，但依赖昂贵的真机遥操作与本体专属示教，换一个机器人就得重采；另一条线是 Lumine 2、Player-1、NitroGen 等 3D 游戏基础智能体：在 8,788 小时、134 款商业 AAA 游戏的键鼠画面上端到端预训练，原生以 5Hz 读帧、输出 200ms 动作块，并带 System-1/System-2 切换。实测直接接 10-DoF 机械臂与 7-DoF Franka 成功率为 0%，并把原因归到四类接口失配，而非控制能力不足。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">Game2Bot 的关键是反转适配方向：不拿机器人数据微调游戏模型，而把机器人的感知、视角、认知与执行全部渲染进 3D PC 游戏的观测-动作流形，模型权重全程冻结。Stage I 是 Zero-Privileged Visual Quest Compiler：t=0 让前沿 VLM 把指令拆成 pick_place/push/pull 符号节点，经 Meta BoxerNet+DINOv3 提升为 3D OBB，配 3D-XY 过滤的 z_base/z_top 深度界与指尖间隙，编译成只有 move、grasp、release 的队列，取代任务专用状态机；悬停到 4.5cm 内再用腕部相机修 XY。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">结果全部来自仿真：10-DoF Robot1 的 MuJoCo 工位与 7-DoF Franka 上的 LIBERO，共 1,147 个闭环 episode，零机器人示教、零策略更新、不用仿真器特权状态。Robot1 的四级 DoubleShelf 补货从 0/4 做到 4/4；同表对齐消融里 raw 配置与改前缀版为 0%，原生 16:9 加 HUD 到 25%，再加 60% 鼠标阻尼与 3D 菱形到 50%，边界重置后满 100%。LIBERO 上冻结 Lumine 2（9B）达 Spatial 90.0%、Object 70.0%（含未见 ep1 共 28/40）、Goal 50.0%，高于特权静态/追尾 oracle 的 68.0%、65.0% 与 70.0%、60.0%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明预训练 3D 游戏智能体在合适接口下已是可用的零样本操作控制器：“对齐接口”比“再采数据”更划算，无需示教与梯度更新就能完成接触丰富的多阶段任务，并在 Spatial、Object 上反超用特权状态的静态 oracle。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">（1）首次系统给出 game-to-robot 零样本失败分类——深度/空夹终止错觉、鼠标抖动自碰撞、自回归按键粘滞、CoT 漂移滞后——并逐条给对策。（2）把符号任务图编译成三原语 quest 队列，彻底去掉任务专用有限状态机。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者承认：负载 EMA 只缓解 5Hz 搬运打滑，细长瓶插入窄横向货架（G-T9）与“先开抽屉再放置”（G-T3）仍受 200ms 离散 OSC 刚度与镜面/透明 RGB-D 噪声限制，需 30Hz 阻抗控制与立体深度补全。LIBERO 主表多为单 seed（Object 另报 28/40）。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.10228v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.10228v1" target="_blank">PDF</a></div>
+</article>
+  <h2>飞行器</h2>
+  <article id="2612.11025">
+  <div class="t">SPARE: Learning Safety-Aware Shared Control of Quadrotors</div>
+  <div class="meta">Haotian Wang, Zhonghan Tang, Chenhui Li 等 · Accepted to AAAI 2027. Extended version with technical appendix</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>SPARE 用残差强化学习辅助四旋翼遥操作，仿真成功率 88.0%，高于 NavRL 65.7%。它只学对飞行员速度指令的修正，无需目标或路径，已迁移真机，但部署仍需速度保护罩。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">四旋翼在狭窄通道、巡检点、坍塌建筑等非结构化环境仍需人给速度指令，飞行员要同时管局部碰撞风险。现有几何模型/在线优化方法（安全走廊、CBF（控制屏障函数）、MPC（模型预测控制）过滤器）有显式安全结构，但如何修改输入由预设规划目标或控制规则决定；学习式共享控制多假设可推断目标、可观测任务状态或结构化用户意图，而速度遥操作只有当前指令和局部观测，没有全局目标或参考路径。另一个实际卡点是训练数据：大规模真人遥操作不现实，且人类会本能避障，高风险冲突样本不足。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">SPARE 是端到端残差 PPO：输入飞行员速度指令、局部 LiDAR 与自身状态，actor 预测速度修正量并加到原指令；Beta 分布限制动作在速度边界内，零修正即回退原指令，无需意图推断、全局目标或参考路径。风险估计器成对评估飞行员与辅助指令：每条 LiDAR 射线按距离、方向锥内投影速度与刹车几何算接触时间并取最大风险，再合成近距与当前速度延迟风险。训练奖励用飞行员指令风险调制任务跟随，并惩罚辅助指令的相对风险、完整风险和延迟风险（权重 1.5/0.4/0.3）；训练用 Perlin 噪声生成与障碍无关的平滑指令，三阶段障碍 30→50→60；部署去掉风险估计器和 critic，仅留 0.20 m 保护罩，过近悬停。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">仿真在 20 m×12 m×10 m 工作区、60 张含 13–15 个障碍的未见地图×10 条保留指令流共 600 次配对试验中评估，成功定义为 60 s 内越过 x=18 m 且不碰撞。SPARE 成功率 88.0%，去掉部署保护罩为 68.3%；直接预测速度的 NavRL 适配版为 65.7%，带同一保护罩的 CBF 为 58.8%，局部 MPC 式 IPC（集成规划与控制）为 41.8%。作者还报告 SPARE 降低近距暴露、更保真地保留飞行员意图；10 人用户研究（6 新手、4 有经验）每人每方法 3 次，SPARE 在控制感、安全感和综合分上优于 CBF 与 IPC。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">结论可推广到无全局目标、无参考路径的局部避障辅助，但适用范围仍是低速（仿真最大 2 m/s、真机水平限 0.5 m/s）的室内/隧道场景，且部署性能依赖最后一层速度保护罩。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一，把无目标速度遥操作的安全辅助写成有界残差控制问题，零修正即回退到飞行员指令，避免意图推断和全局规划。二，用同一风险估计器成对评估飞行员与辅助指令，并把相对风险、完整风险、延迟风险拆开用于奖励，同时用飞行员风险门控修正幅度。三，训练指令由与障碍几何无关的 Perlin 噪声生成，配合 30→50→60 障碍的三阶段课程，专门制造高风险冲突。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">可见正文没有独立的 Limitations 节。从实验设置看，训练只报告 seed 42 的单次课程，未见多随机种子方差；真机只覆盖 6 m×5 m 室内、两个布局，水平限 0.5 m/s 且定高飞行，不能说明高速、三维机动和户外风扰下的表现。部署保护罩未参与训练，但去掉后成功率从 88.0% 降到 68.3%，说明方法仍强依赖这层手工安全网。用户研究仅 10 人、每方法 3 次，且环境固定；NavRL 为适配版而非原系统复现。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.11025v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.11025v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.11683">
+  <div class="t">STEMFly: Enhancing UAV Vision-Language Navigation via Sensor Grounding, Temporal Diversity and Episodic Memory</div>
+  <div class="meta">Guangdao Zhu, Xu Chen, Shuhong Hou 等 · Accepted at NeurIPS 2026. 26 pages, 6 figures. Code: https://github.com/iLearn-Lab/NeurIPS26-STEMFly</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>较 TravelUAV，STEMFly 使 SR 增 7.89、SPL 增 6.32 个百分点。它用传感器提示、多样性选帧和情景记忆，适合公里级户外导航，但依赖深度/IMU 与检测器。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">UAV-VLN（无人机按自然语言指令飞到目标）从室内扩展到 AerialVLN、AVDN、CityNav 后，场景变成公里级户外，难点不只是语义理解，还要在连续飞行中做三维空间决策。作者把现有方法缺陷归成三条：只依赖 RGB 视觉流，忽略无人机自带的高度、航向、速度、深度和 IMU 状态，造成视觉感知与机载状态测量之间的 gap；输入多用最新单帧或均匀/顺序采样，高速飞行下连续帧高度冗余，10 FPS 时相邻视角差不到一米，关键视角变化反而被漏掉。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">STEMFly 由三个模块组成。SAPI 把深度和 IMU 读数转成结构化语言提示：五路深度图逐像素判断深度是否低于 τ_dist，算每视角障碍占用比 R_c，超过 τ_ratio 就追加「某方向有障碍风险，请避让」；IMU 用相对起飞高度 h_t 对照安全区间 [H_min,H_max]，过低提示上升、过高提示下降，无风险则留空。TDFS 对 front-view 做 patch 级特征，计算相邻帧逐 patch 余弦相似度并取最小值 M_t；只有 M_t&lt;τ 才把上一帧收入历史，否则只留当前帧，用多样性代替最近 K 帧。记忆库容量 K_max，满时淘汰最低置信度条目，空库回退标准策略，通常 1–2 条成功轨迹即可填充。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">主实验在 OpenUAV benchmark 上做，backbone 是 LLaVA-1.5-7B。原版 full Test Unseen Object split 上，STEMFly 较此前 SOTA TravelUAV 的 SR 绝对提高 7.89 个百分点、SPL 提高 6.32 个百分点，导航误差减少 9.25 米；作者还称与更强 Qwen-2.5-3B 驱动的并发方法相比仍有竞争力，用来支持「模块化 contextual grounding 比单纯换大 backbone 更有效」。成功判定是终点距目标 20 米内，验证环境为 OpenUAV 仿真，未见真机结果。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明了 UAV-VLN 的瓶颈不只在 backbone 容量，还在 modality、time、experience 三类上下文没被充分利用；把深度/IMU 转语言、按视觉多样性选历史帧、用成功情景记忆做终止双验证，能在同一 LLaVA-1.5-7B 上同时改善 SR、SPL 和导航误差。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是提出 holistic contextual grounding 的统一框架，把多模态传感、时序建模和情景记忆放进同一导航 loop，而不是只堆 backbone。二是 SAPI 用规则把 depth/IMU 转自然语言提示，training-free 注入 frozen VLM，避开跨模态对齐训练和额外架构改动。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">可见全文没有作者自述的 Limitations 段落；实验表格中段被省略，绝对指标、逐模块消融和阈值敏感性无法核验。MASV 空库时回退标准策略，早期仍可能误停，虽然作者称 1–2 条成功轨迹即可填充。与 Qwen-2.5-3B 并发方法只是竞争力比较，未给同 backbone 严格对照细节。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.11683v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.11683v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.09793">
+  <div class="t">Resilient Continuous UAS Traffic Management in Urban Airspace</div>
+  <div class="meta">Muhammad Junayed Hasan Zahed, Hossein Rastgoftar</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>提出物理信息固定天空道路C-UTM（连续无人机交通管理）框架，用调和函数生成绕建筑弯曲的航路。在Brooklyn和Chicago的LiDAR数据上接受率85%/60%、已接受完成率94.1%/91.</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">现有UTM研究大致三条路线：手工设计的固定走廊与多层空中走廊架构、基于车道的航路规划、以及用Eulerian连续介质力学构造的有限状态走廊框架。多UAS协调方面，图强化学习、图论导航和连续变形方法已有不少工作；路径规划方面，A*及其合作版本（Cooperative A*）通过预留时空资源生成无冲突路径。此外，NASA UTM的4D operational intents和U-space的数字服务侧重战略层面冲突管理，EECBS等MAPF方法处理时间依赖冲突，但都不覆盖固定物理航路与在线预留的联合设计。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">C-UTM的核心思路是“固定航路网络+在线预留”，分三层：物理信息天空道路生成、多层有向图构建、监督控制与A*分配。</p>
+  <p class="detail-para">空域按高度分为nz层，每层用势函数和流函数（满足Laplace方程）做坐标变换，把障碍密布的城市空域映射为规则规划空间。关键设计是给keep-out区域边界赋恒定流函数值，使其成为不变流线，生成的天空道路天然绕过建筑和禁飞区，无需路径规划时反复做障碍相交检测。障碍几何从USGS机载LiDAR点云提取，按最大观测高程生成分层占据地图，无回波格子保守判为占用。</p>
+  <p class="detail-para">相邻层标称流向正交，层间只通过指定垂直通道切换，形成方向约束但全局可达的有向图。每段天空道路离散为有向图节点和边，同层不同天空道路间不设横向切换。紧急请求优先，无可行路径时最多抢占N_P=3架标称UAS的未来预留（保留当前占用格），被中断航班随后重规划。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">合成空域91×91网格、8层、层间距12.5m，500步提交20请求，每50步释放已穿越预留。</p>
+  <p class="detail-para">真实城市用Brooklyn和Chicago的USGS LiDAR数据（网格5m）。Brooklyn接受17/20（85.0%），完成16（94.1%）；Chicago接受12/20（60.0%），完成11（91.7%）。平均路径成本1123.73m和1007.33m，最小采样间距10.0m和15.0m。</p>
+  <p class="detail-para">应急场景：直升机降落（t=20–39，影响4–8层）和UAS故障（t=40–59，影响1–4层）只触发局部重配置和选择性重规划。</p>
+  <p class="detail-para">需求激增：交通激增与紧急激增均100%准入和完成，紧急首次服务延迟均为0。紧急激增下抢占3次（15%标称航班中断），最大排队1→5，最大活跃UAS 13→18，标称首次服务延迟3.85→9.05步，平均系统时间101.91→114.30步。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明固定天空道路网络可以支撑连续UAS交通的在线预留式路径分配：在合成空域和两座真实城市中，监督控制器能在不全局重规划网络结构的前提下完成准入、路径分配和资源释放；应急降落和UAS故障只引发局部重配置，需求增至5倍时吞吐线性增长且完成率保持约91%。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">1. 物理信息天空道路生成：用调和势函数/流函数的等值线生成绕障碍弯曲的有向航路，把障碍回避内嵌到坐标变换中，省去路径规划时的重复相交检测。</p>
+  <p class="detail-para">2. 多层正交流向+垂直通道的可达性设计：相邻层流向正交、层间仅通过指定通道切换，用方向约束换取全局有向可达性。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者在结论中列出的未来工作即主要局限：未验证通信延迟、丢包、链路故障、不完整交通信息和天气不确定性；未处理飞鸟等非合作移动障碍（需机载检测与避让）；此外，可扩展性只测到100个请求，更大规模和物理间隔（仿真步之间）需要进一步评估；A*的扩展状态在100请求时已达1.556×10^6/次，再往上规模的计算成本没有讨论。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.09793v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.09793v1" target="_blank">PDF</a></div>
+</article>
+
+  <footer>上一期：<a href="https://guff99.github.io/paper-radar-site/daily-2026-12-06.html">2026-12-06</a></footer>
+</div>
+</body>
+</html>
