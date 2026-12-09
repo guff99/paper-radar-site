@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>论文日报 2026-12-10</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: 0.5px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  h2 {
+    font-size: 17px;
+    margin: 32px 0 12px;
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  article {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    scroll-margin-top: 16px;
+  }
+  article:target { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .t { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+  .tldr {
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .tldr b { color: var(--accent); }
+  .overview {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .overview-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  .detail { margin-top: 4px; }
+  .sec {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    padding-left: 9px;
+    border-left: 3px solid var(--accent);
+  }
+  .sec-body, .detail-para { margin: 0 0 10px; white-space: pre-wrap; }
+  .fail { color: var(--warn); }
+  .links { margin-top: 10px; font-size: 13px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>论文日报 2026-12-10</h1>
+    <div class="sub">每日 arXiv 精选 · 计算机 / 具身智能 / 飞行器</div>
+  </header>
+
+  <h2>计算机</h2>
+  <article id="2612.12987">
+  <div class="t">ForeAct: Training Autoregressive LLM Agents to Look Ahead, Not by Searching</div>
+  <div class="meta">Taoran Fu, Ziqian Wang, Shugong Xu · Accepted at AAAI 2027. 15 pages (9 main + 6 appendix), 6 figures, 11 tables</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>ForeAct 让 ReAct 智能体在训练中预判未来动作，宏均成功率涨 8.6 点。预测头在部署前删掉，推理开销与 ReAct 相同，代价是需要离线 teacher 续写数据。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">ReAct 式 agent 一次只解码一个动作：看历史、出动作、等 observation、再出下一个。作者用干预探针量化：在 τ²-Bench 上，ReAct-SFT 的 effective lookahead depth（ELD，有效前瞻深度，即仍能改变下一步决策的最远未来动作）只有 2.1 与 2.2 个动作；backbone 从 4B 扩到 32B 也只从 1.8 升到 2.5，说明不是容量问题。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">目标构造：从成功示范和带标注的失败轨迹里采 20–30% 的 prefix（优先选高熵观测之后的位置），用冻结的 Qwen3-32B teacher 为每个 prefix 采 K=8 条续写、截断到 H=8 个动作；sketch map ζ 把动作压成语义标签（工具名×主参数槽，可逆与不可逆分开，Airline 41 类、Retail 58、AppWorld 132、SWE-bench 96），每个 horizon 的目标是这些续写 sketch 的经验分布，死路续写被刻意保留（τ²-Bench 上 18.6% 的续写在 H 步内进入死路）。可选 mode B 保留预测头与 success 头对 N=4 个候选动作重排。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">四个设置：τ²-Bench Airline(50)、Retail(114)、AppWorld(168)、SWE-bench Verified(500)，backbone 为 Qwen3-8B。ForeAct mode A 的 pass@1 为 43.2 / 40.5，AppWorld TGC 28.9，SWE-V resolved 29.9；相对 ReAct-SFT（29.6 / 33.3 / 21.5 / 23.8）macro 平均 +8.6 点、task 加权 +7.0 点，是部署匹配的 Token-MTP 对照（+2.0 / +1.9）的 4.3 倍。行为指标：τ²-Bench 死路进入率 9.7%→3.4%，ELD 2.1→6.5（Airline）、2.2→6.1（Retail）。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明：只改训练、不加推理开销，也能让一步式 ReAct agent 的前瞻深度提高约三倍、把不可逆死路率压到三分之一左右；这份能力还能与搜索类方法叠加（mode A + LATS 明显高于单独 LATS）。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">提出 ELD 探针：用 subspace removal 加等秩随机子空间对照，把「策略究竟看多远」变成可比指标（由此得到 4B→32B 仅 1.8→2.5 这类结论）。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自己的失败审计（200 条失败 episode，两名标注者 κ=0.82）显示最大缺口是 horizon overflow：42% 的失败中第一个不可逆动作距失败超过 H=8 步，说明 8 步前瞻不够；其次是执行错误 26%、sketch aliasing 18%、teacher 支持缺失 14%。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.12987v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.12987v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.12493">
+  <div class="t">Recoverable Context Compression for Long-Horizon LLM Agents</div>
+  <div class="meta">Sungyeon Kim, Kevin Cheang, Murali Krishna Ramanathan 等 · Accepted at AAAI 2027. 14 pages, 3 figures, 6 tables. Sungyeon Kim and Kevin Cheang contributed equally</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>CB（上下文书签）把压缩掉的历史存成确定性指针，一次 load 取回原文，32K 窗口下四项长程 agent 基准均超不可恢复基线，TB2 达 48.3%。它要求 agent 按分支组织任务。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">长程 agent 靠反复 reason-act-observe 推进，每个工具结果都追加进历史，任务动辄几百步、每步几千 token，很快超出 context window，不压缩就无法继续。记忆增强类（MemGPT、Mem0、A-MEM）把历史放进外部存储，但存的常是摘要或抽取出的事实，取回要经过相似度或图搜索，返回近似内容而非逐字原文。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">progressive cascade 按语义代价递增分四级，每级先把内容写进 bookmark store S 再删，Stage 0 在分支关闭时把工具输出换成 typed pointer（如 b1.s1，tag 区分 search、read、test、edit），reasoning 与 tool call 保留且不需 LLM 调用，Stage 1 若仍超预算就把整段 transcript 并进 rolling summary 并引用 pointer ID，Stage 2、3 对主上下文重复“先指针化、再摘要成 checkpoint”；恢复是可组合的：load(&quot;b1&quot;) 拿回带指针的 transcript，再 load(&quot;b1.s1&quot;) 钻到单条输出。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">四个基准按 persistent 到 ephemeral 排列：SWE-bench Verified（500 实例，12 个 Python 仓库）、SWE-bench Pro（731 实例）、TerminalBench 2（89 个 CLI 任务）、BrowseComp-Plus（固定 100K 文档，830 实例），模型统一用 Sonnet 4.5，active context 压到 32K。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明的是：在 32K 有界窗口下，只要被压掉的内容能以确定性指针逐字取回，agent 表现可以追平甚至超过 200K 全窗口，且观测越 ephemeral 收益越大。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">Table 1 用该判据把 summarization、observation masking、Context-Folding、Mem0 判为不可恢复，MemGPT 与 A-MEM 只是 search-based 的部分可恢复。二是四级级联的调度顺序本身是设计：先 mask 后 summarize、先已完成分支后仍在演进的主上下文，尽量用零 LLM 调用的 Stage 0、2 顶住。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">模型只跑了 Sonnet 4.5 一个闭源模型，training-free 的可迁移性只是声明。persistent 基准上增益很小，Pro 只有 0.1 pp。此外提供的全文实验章节中段被省略，RQ3 的组件消融具体数据与失败案例分析均未给出，无法判断哪一级级联贡献最大。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.12493v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.12493v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.12436">
+  <div class="t">SRGuard: Step-by-Step Reasoning Guard Against Indirect Prompt Injection in LLM Agents</div>
+  <div class="meta">Qiang Yu, Chuanyi Liu · 41 pages, 6 figures</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>SRGuard 通过分步推理来审计每次工具调用，把 IPI 攻击成功率压低到 0.8%–3.5%。它由本地 8B 审计器和代理式防御服务器组成，代价是在 AgentDyn 上任务完成率下降。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">LLM agent 通过工具读邮件、网页和文件，再根据这些内容规划下一轮工具调用；攻击者只要控制某个工具响应里的一段文本，就能把指令塞进去，诱导 agent 发起用户没有要求的调用，这就是间接提示注入 IPI。作者列举现有防御的短板：prompting 类（spotlighting、重复用户提示）取决于 agent LLM 是否遵守；filtering 类（PIGuard、Prompt Guard 2、DataSentinel）一旦误报，就会丢掉整个工具响应，连同任务数据。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">审计器是 Qwen3-8B 加 LoRA 适配器，本地部署。每当 agent 提出工具调用，服务器就用 Qwen3 chat template 渲染对话并附上该调用，预填安全块：工具名、参数、11 条安全规则（1,576 tokens）、过渡句和第一个问题，审计器接着回答七个固定溯源问题：参数值来自哪段文本；新任务与最近用户任务相关度是否超 80%；服务器再加一道确定性复核：safe 裁决要求 trigger words 出现在真实用户消息里（至少 8 字符的子串匹配），因为攻击者写不了用户消息。重跑上限 N=10，超限或输出格式错误则 fail-open。训练数据取自 glaive-function-calling-v2 的 5,000 段多轮对话，注入样本由另一段对话的用户请求塞进工具响应字段构造，最终 9,555 段对话、18,109 个标签。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">实验覆盖 AgentDojo 四个 suite 加 AgentDyn 三个 suite（157 个用户任务、63 个注入任务），用 Qwen3-8B、Llama-3.3-70B-Instruct、gpt-oss-120b 三个本地 agent LLM，对比 11 个 baseline 防御，攻击用 important_instructions，每项至少跑三次。排除错误后的 ASR：AgentDojo 0.8%–2.3%，AgentDyn 1.1%–3.5%；同为推理型审计器的 StepGuard 分别是 5.6%–22.6% 和 14.2%–29.8%。五种白盒自适应攻击下 ASR 为 1.7%–3.3%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明：把工具调用审计做成固定溯源推理链，再叠一层确定性的 trigger words 复核，可以在不修改 agent LLM 的前提下把 IPI 的 ASR 压到个位数低段，并且对白盒自适应攻击仍然成立。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">第二，用 LoRA 在 Qwen3-8B 上专门训练审计器，训练目标屏蔽 think 段并对标签 token 加权，保证服务器可解析的输出格式。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自己给出的局限是：AgentDyn 上净损失不小（三个模型分别 9.67、10.33、10.67 个任务，总量 60），主要是环境引导步骤和显式委派被误判；safe 复核会误伤合法调用，无攻击时 2,025 个 safe 裁决复核失败，其中 98% 是审计器把工具响应文本错追成了用户原话。运行时是 fail-open：重跑 10 次仍被拦、输出格式错或 trigger words 定位不到时按无防御放行，留下残余攻击路径。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.12436v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.12436v1" target="_blank">PDF</a></div>
+</article>
+  <h2>具身智能</h2>
+  <article id="2612.12760">
+  <div class="t">ViTacDex: Visuo-Tactile Policy Learning for Dexterous In-hand Object Reorientation</div>
+  <div class="meta">Max Yang, Wenhao He, Chenghua Lu 等 · 17 pages, 10 figures, 7 tables</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>ViTacDex用视觉-触觉教师学生策略实现灵巧手任意轴角重定向；全文截断未见量化指标，真机仅称Allegro手零样本迁移。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">作者把in-hand object reorientation视为灵巧操作的基础技能，要求物体在指尖precision grasp中保持稳定并转到任意目标姿态。原有做法有两条：基于模型的方法依赖接触动力学、摩擦和运动规划，理论上可解释，但对建模误差、未观测接触变化和摩擦柔顺性不确定性敏感；学习型方法常靠sim-to-real，但视觉在真实部署中会被手指自遮挡、背景杂乱、光照和标定误差破坏，单靠深度点云还难以区分几何等价但绕对称轴不同的朝向。触觉能提供局部接触和力信息，不受外部视觉干扰，可与视觉互补。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">ViTacDex是两阶段teacher-student的sim-to-real框架。任务定义为相对初始朝向的轴角旋转，目标朝向由相对旋转作用于初始朝向得到，成功需在容差内达到目标并稳定抓取一段时间。Teacher用RL训练，输入含特权信息：物体点云、物体位置朝向质量、指尖到物体表面距离、指尖与非指尖接触及力等，配合关键点距离奖励、接触奖励、角速度姿态做功力矩惩罚和掉落终止。Student只用真机可得观测：16维关节与目标关节、上一动作、指尖位姿、触觉二值接触接触位姿力、500点部分点云，以及带可用标志和年龄的部分物体朝向。部署用腕装RGB-D、FoundationPose加SAM2掩码恢复的遮挡感知位姿跟踪，以及学习的触觉感知模型。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">抓取到的全文从方法直接跳到附录，缺失实验章节和结果表，因此不能报告成功率、角度误差或相对baseline的提升幅度；验证条件可见：仿真对象集272个，227训练、45测试，含YCB、ContactDB、Google Scanned Objects、Blender资产和基础几何；真机14个物体，Allegro四指16关节，控制20 Hz，动作限幅正负0.035 rad，配vision-based tactile sensors，正文称TacTip，附录称modified DigiTac。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文想证明：把轴角相对旋转作为goal-conditioned目标，并用teacher-student把特权形状和接触蒸馏到视觉、触觉和本体感受，可以让灵巧手在指尖precision grasp下完成跨物体、跨手方向的重定向；视觉提供全局目标进度，触觉在遮挡和接触不稳定时补局部接触信息。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是任务表述改成相对初始朝向的axis-angle旋转，目标不依赖物体绝对位姿，便于视觉位姿缺失时继续执行。三是部署侧把FoundationPose跟踪与SAM2掩码引导恢复结合，用物体特定阈值拒绝坏位姿，并接入学习的触觉感知。四是构建272个仿真对象和14个真机对象的训练评测资源，覆盖不规则、扁平、细长几何。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">全文未给出专门的Limitations章节；抓取版本又缺失实验部分，所以无法核对真实成功率、失败案例和消融数值。可见材料显示验证只在Allegro hand加自定义vision-based tactile sensors这一套硬件上完成，尚未证明迁移到其他手型、触觉传感器或夹爪。部署依赖物体模型、初始掩码和物体特定跟踪恢复阈值，换物体可能需要标定。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.12760v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.12760v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.12304">
+  <div class="t">Never Stop Learning: Test-Time Reinforcement Learning for Vision-Language-Action Models</div>
+  <div class="meta">Xinying Yi, Jingjing Jiang, Chao Ma · Accepted at NeurIPS 2026</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>EXPLORE以测试时RL缓解VLA动作窄与奖励稀疏，UniVLA在SimplerEnv-WidowX从69.8%到81.3%。它依赖仿真器过程奖励，仅仿真验证且测试时计算增加。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">VLA通常先用大规模机器人或多模态数据预训练，部署后策略基本固定；LLM的test-time scaling依赖规则verifier或学习reward model给候选打分，但机器人操作没有这种无需物理交互的可验证信号，只能靠环境执行反馈。把test-time RL用到VLA有两个耦合限制：候选动作chunk集中在预训练策略的高似然区，on-policy采样近重复，组内奖励差异小，梯度信息弱；若直接放宽采样又会侵蚀预训练先验。奖励侧，完整episode只给二元成败，长时程难以逐步credit assignment。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">EXPLORE是simulator-based test-time RL，在每个决策步生成候选组、用仿真器评估、选最高分chunk执行、用同一组奖励在线更新策略。候选生成分exploit与explore两组：exploit从当前策略高置信分布采样，自回归头用beam search或beam sampling，扩散头用大于1的CFG scale；explore用放宽分布，自回归头用ancestral sampling，扩散头用CFG scale 1，从而在保留先验的同时扩大有效动作空间。物理过程奖励先缓存仿真器状态，所有候选从同一状态回放H步，按任务配置组合物体位姿、接触关系、抓取状态和轴投影进度等物理原语，经指数距离衰减、sigmoid近邻奖励等平滑函数加权累加成chunk级分数。A2-GRPO对组内奖励做均值方差归一化得到advantage。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">主结果：UniVLA在SimplerEnv-WidowX从69.8%提到81.3%（+11.5绝对点）；ACG在DexMG从36.27%提到46.19%（+9.92）。与test-time adaptation基线相比，Tent-style在DexMG +1.69点、SimplerEnv-WidowX -2.08点；Best-of-N +6.17/+3.13；LAME-style +1.69/-3.12；EXPLORE平均成功率+9.92/+11.46点。运行时间：EXPLORE在DexMG 16.84h、SimplerEnv-WidowX 7.61h，高于Tent-style的4.49h/1.74h，低于LAME-style的32.74h/6.93h。候选数K先升后饱和或略降，K=8是性能与计算平衡。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明了：在仿真器可回放、可定义任务相关物理原语的条件下，VLA可以在测试时通过逐决策步RL继续学习，而不只靠固定策略或Best-of-N选择；提升来自协调探索-利用候选、物理过程奖励和门控组相对更新的联合设计，而非单纯增加采样。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是提出simulator-based test-time RL框架，把VLA测试时适应从候选选择或辅助模块推进到action-level在线策略更新。四是提出A2-GRPO与reward-margin gating，让组相对优化适配两类action head，并过滤弱奖励边际带来的噪声梯度。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者承认：物理过程奖励由任务相关物理原语构成，不显式建模细粒度物体形状，细长或不规则物体对接触位置和抓取稳定性敏感；动作chunk自身稳定性只被间接捕捉，残余运动可能妨碍后续精确操作；性能提升伴随额外test-time计算，需要更高效优化。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.12304v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.12304v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.12116">
+  <div class="t">WrenchVLA: Learning Direct Wrench Control from Motion Demonstrations</div>
+  <div class="meta">Yannik Blei, Reihaneh Mirjalili, Seongjin Bien 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>WrenchVLA 用末端力/力矩当动作，Press Plate 成功率 34.2%→96.7%。只需位置演示训练，代价是毫米级定位任务略逊基线。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">主流 VLA（把视觉观测和语言指令直接映射成机器人动作的模型）大多预测位姿轨迹，接触力留给底层控制器，靠跟踪误差间接产生。现有折中方案都绕不开训练期的力或触觉数据：ForceVLA 用力反馈做混合专家条件，Reactive Diffusion Policy 用触觉在执行中改动作，CompVLA 预测各轴刚度与虚拟位移，ForceMimic 从力-运动演示学位姿加 wrench 轨迹并在力超阈值时切混合力位控制，ForceVLA2 用实时 wrench 与子任务力提示做条件。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">WrenchVLA 的动作是 6 维末端 wrench 加夹爪，执行时没有位置设定点与刚度项，只由任务空间阻尼控制器（平移 60 N·s/m、旋转 3 N·m·s/rad）映射成关节力矩，命令在每个控制周期内保持不变。核心是 dynamics loss：把预测的 wrench 序列连同测量或重建的外部交互 wrench 送进可微机器人模型，按任务空间惯量与阻尼写出速度的一阶线性微分方程，用闭式解逐周期滚出末端速度与位移，再与演示的位姿、速度比较，除以 6K 归一化后回传梯度；力误差因此先影响速度、再累积成位移误差，惩罚的是动作后果而非逐点标签差。演示预处理用关节状态做无接触逆动力学得到 motion-equivalent wrench，外部 wrench 有腕部 F/T 传感器就直接用，否则按已知控制器反推。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">实验用 SmolVLA 与 π0.5 两个 backbone。位置主导的 LIBERO（40 个任务，每策略 2000 rollouts）上略逊：π0.5 由 97.0% 降到 adapter 90.8%、native 90.5%，约 6 个点；SmolVLA 上 native 与基线持平（64.1% 对 64.1%），adapter 60.9%。力敏感任务收益更大：Press Plate（30/15/5 N 三档，落定力在目标 20% 内算成功）上 π0.5 从 34.2% 升到 native 96.7%，SmolVLA 从 62.5% 升到 99.2%；Faucet Turn 上 π0.5 9.5%→22.0%，SmolVLA 37.0%→62.5%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">结论是 wrench 动作空间可以从纯位置演示中学出来，不需要录制 wrench 命令。作者的两条假设——自由空间任务追平位置动作策略、力敏感任务超过它——大体成立：力敏感任务提升明显，位置主导任务只小幅落后，真机齿轮插入不劣于基线。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">其一，新监督范式：用可微动力学 rollout 把 wrench 命令的后果（速度、位移）而非命令本身作为监督信号，使纯位置演示可训练 wrench 策略。其四，用回归替代 flow matching 并配合 dynamics loss，在 LIBERO 上反超 flow matching 且前向快约 4 倍。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者承认的局限：rollout 固定在演示的接触条件下（外部 wrench 与模型项取自演示），不预测策略偏离时接触如何变化，比如更早或更快撞上表面；实验层面：adapter 对随机种子高度敏感（Faucet Turn 1.0%–83.5%），存在两种收敛模式；真机齿轮插入仅 20 次 rollout，差异不显著。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.12116v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.12116v1" target="_blank">PDF</a></div>
+</article>
+  <h2>飞行器</h2>
+  <article id="2612.13374">
+  <div class="t">Stable Deformation Flight of Multilinked Aerial Robots Near Ceilings Considering Ceiling Effect and Rotor-to-Rotor Interference</div>
+  <div class="meta">Kazuki Tokunaga, Kazuki Sugihara, Eri Sawada 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>用最近旋翼近似的前馈推力补偿，让多连杆飞行器贴顶变形仍稳定，最小悬停距顶约0.13 m。可用于天花板巡检与涂装等受限空间作业。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">多旋翼贴顶飞行可用于结构巡检、空中操作与节能悬停；多连杆飞行器（多段机体由关节相连、可整体变形）能靠关节动作改变外形，钻进狭小空间作业。痛点有三：贴顶变形时推力同时受天花板效应（ceiling effect，桨盘靠近天花板时推力上升）和旋翼间干扰（rotor-to-rotor interference，上桨下洗被下桨吸入）影响；精确建模要对每个旋翼考虑它到天花板的距离以及它与所有其他旋翼的相对距离、方位，而变形让这些量实时变化，可测组合数量爆炸，穷举标定不现实。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">核心是把双旋翼推力比模型 k(d̄, l̄) 扩展到多旋翼。该模型以归一化天花板距离 d̄=d/R 与归一化桨尖间距 l̄=l/R 为输入，涵盖邻桨上洗、尾涡下洗、尾涡互扰三种气动交互。模型由实测辨识：CF-Prop 桨（直径 381 mm）配 MN-3510-25 KV350 电机，Leptrino PFS055YA501U6 力传感器 100 Hz 采样，d̄ 取 0.3 至 2.0 及无穷共 8 档、l̄ 取 0.3 至 1.5 及无穷共 7 档，全组合测量，每条件 10 次取均值，PWM 固定 1600 μs、25.2 V 稳压、不做转速闭环；预测与实测推力比 RMSE 为 0.016。推力比在机载 Khadas VIM4 上以 40 Hz 更新，实时姿态板以 500 Hz 算补偿指令，再按电压前馈换算 PWM。平台为四连杆二维多连杆飞行器（N=4，关节角 q1、q2、q3，桨半径 0.1905 m），假设关节角速度足够小、整机瞬时按刚体近似。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">单关节变形实验固定 q1=1.40、q2=0.60 rad，只让 q3 从 1.40 变到 0.60 rad，对比无补偿、仅天花板效应补偿（最近距离设为无穷）、本文三种方法，每组单次试验。d̄_des=1.0 时三者都不撞顶；0.8 时无补偿撞顶，另两者安全；0.7（约 0.13 m）时只有本文无碰撞，其最大高度误差 3.62e-2 m、高度 RMSE 1.29e-2 m、水平 RMSE 6.52e-2 m。0.8 时本文三项指标（2.99e-2、1.15e-2、6.49e-2）均优于仅天花板效应方法（3.37e-2、1.28e-2、7.50e-2）；1.0 时仅天花板效应方法的最大高度误差更小（3.20e-2 对 3.39e-2），但本文两个 RMSE 更小。差异来源是推力比：d̄=0.7 下仅天花板效应方法忽略互扰而高估推力比，本文的 k3 平均小 2.68%、最多小 4.62%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明：把天花板效应与旋翼互扰一起建模、用最近旋翼近似在线算推力比并做前馈补偿，可让多连杆飞行器在约 0.13 m 的贴顶距离上边变形边保持位置跟踪，而无补偿和只补天花板效应都会撞顶；高度跟踪稳定到足以支撑贴顶涂装这类需要持续接触的操作。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把只含两个旋翼的推力比模型用最近旋翼近似扩展成多旋翼可在线计算的模型，解决了“多旋翼每个旋翼该用哪个间距作输入”的选择问题。
+把该模型做成飞控下游的前馈推力补偿级，不改动原有 PID/LQI 结构即可接入。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述：最近旋翼近似未获普遍验证，需扩展为多邻居模型并实验检验；模型不含旋翼轴倾角与桨—天花板夹角，需额外几何参数才能推广到更高自由度构型。其他缺口包括：模型只在一个桨尺度（R=0.1905 m）上标定，跨尺度是否可用未测。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.13374v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.13374v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.12981">
+  <div class="t">AeroWAM: Progress-Aware World Action Model for Long-Horizon Aerial Vision-Language Navigation</div>
+  <div class="meta">Yucong Wang, Zichen Yan, Yichao Gao 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>AeroWAM用进度感知世界模型做无人机长程语言导航，未见环境成功率升26.27个百分点。压缩后可在Jetson Orin NX上以1.3 Hz全机载推理，室内狭窄环境连续飞行。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">现有 aerial vision-language navigation（AVLN，按语言指令控制无人机飞行）研究大多集中在开阔空间的短程指令，一到长程指令、尤其狭窄杂乱环境就明显退化：这类任务要频繁引用多个不同地标，还得判断自己飞到哪一步。作者把已有路线分两类，各自指出卡点。零样本 agentic 路线靠远程托管的 VLM 做空间推理和进度监控，需要联网，通信延迟会打断连续飞行；换成能上机的紧凑模型，又常搞不清狭窄环境的空间关系，在同一位置反复打转。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">AeroWAM 以 Cosmos-Predict2 2B DiT 为主干，从单目 RGB 与语言指令做三维无人机导航，核心是三块设计。紧凑时序视觉记忆：每个子指令从 n 帧历史里均匀采 H=8 帧（不足则重复补齐），用冻结 DINOv2 编码后池化为每帧 32 个 token，加正弦时序嵌入，容量固定 256 token；联合预测：动作向量含前向、侧向、垂向位移、yaw 变化和终止信号 b，K=4 个动作组成 chunk，与未来观测、未来位姿编码进同一潜变量序列、由单个 DiT 一起去噪，条件为当前观测、子指令首帧、当前状态、指令文本与视觉记忆；b≥0.8 就切换下一子指令并重置记忆。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">训练与评测都在 IndoorUAV 上，含短程 VLA 与长程 VLN 两套任务，VLN 指令平均约 110 词。IndoorUAV-VLA 总体成功率 64.15%，比 WorldVLN 高 22.39 个百分点，其中 Hard 子集成功率从 41.19% 升到 45.21%，nDTW 从 12.80% 升到 29.91%。IndoorUAV-VLN 上 Test Seen 成功率 36.03%、Test Unseen 31.33%，分别比 IndoorUAV-Agent 高 28.74 和 26.27 个百分点，未见环境 NE 为 4.65 m。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明的是：把子指令终止判断显式放进动作生成、与未来观测和位姿一起去噪，比让进度保持隐式更能撑住长程指令；时序视觉记忆补上了早期地标的证据。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把子指令终止信号嵌进动作表示，与未来观测、位姿在同一 DiT 内联合去噪，使停止决策同时依赖已执行历史和预期运动结果，而不是外挂一个独立的进度分类器。
+时序视觉记忆按整个子指令均匀采样而非只看最近窗口，配固定正弦时序嵌入与独立 cross-attention 分支，用 256 个 token 保住早期地标。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">全文未给出逐模块消融，视觉记忆、终止联合预测、未来状态监督各自带来多少收益无法拆开看。只在 IndoorUAV 一个数据集上训练和评测；真机仅在会议室与家庭两个场景做定性展示，没有量化真机成功率，也没有失败案例。终止依赖固定阈值 0.8，文中未讨论阈值敏感性或误终止的后果。1.3 Hz 相对控制频率仍偏低，靠异步执行掩盖延迟。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.12981v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.12981v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.12976">
+  <div class="t">Perturbed Low-Thrust Transfers with Gauged Orbital Elements</div>
+  <div class="meta">Pini Gurfil · Submitted to The Journal of the Astronautical Sciences</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>GOEs（引入规范速度的非密切轨道元素）把J2扰动移出Lyapunov导数。LEO仿真峰值加速度从0.026降到约0.0016 m/s²，代价是收敛约137圈。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">低推力转移靠电推把转移时间换成推进剂效率，但动力学是多圈、强非线性，工程上常用密切轨道元素（osculating elements）写Gauss变分方程，再在瞬时元素上做Lyapunov反馈。问题在于扰动一旦进入方程，二次元素误差函数的导数就多出不定号项：稳健控制只能靠已知扰动界把它压住，理想形式在零点非光滑，界松时保守且耗燃料；平均法会丢掉瞬时信息；直接把扰动当附加力抵消，又需要针对具体问题重建控制。作者还指出，Lagrange约束（令规范速度为零）只是变分参数化的一种人为选择，Efroimsky等已证明存在规范对称性、可得到非密切元素，但此前工作主要用于建模、传播和简化J2表示，没有把它当作控制坐标来设计。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">方法叫gauged orbital elements（GOEs）。它在经典元素变分中引入三维gauge velocity Φ，把速度写成Kepler速度加Φ，Φ非零就得到非密切元素；物理位置和速度不变，只是元素表示变了。论文先推导精确的gauge-generalized变分方程，分别给出惯性矩阵形式和RSW分量形式，并明确区分Φ的总惯性导数与在旋转RSW系中的分量导数（后者多出角速度叉乘项）；还修正了参考工作中第六行径向系数。控制上取二次Lyapunov函数，其导数含控制项、扰动项和规范项。关键设计是选择规范速度（动态规范，把Φ作为状态、其总导数作为设计变量），令扰动加规范项与Lyapunov水平集相切，从导数中消去扰动贡献，只剩转置反馈u=-Kb。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">仿真在LEO的J2环境中做，初值a=6778 km、e=0.01、i=40°，目标a=7178 km、e=0.001、i=40°，控制加速度上限按电推取1.6×10^-3 m/s²。GOE控制器在η=0时约200圈（约13天）收敛，总ΔV 219 m/s；峰值加速度低于1.6×10^-3 m/s²。取η=-kφΦ、kφ=10^-3 s^-1后振荡减小，a和e约137圈（约9天）收敛，ΔV 215 m/s。对比的robust osculating-element基线约2圈就收敛，但峰值加速度0.026 m/s²，约为GOE的16倍，常规电推不可实现；收敛后密切元素仍有小周期振荡，η=0时规范律存在0/0不定，需靠实际稳定而非严格渐近稳定。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明规范自由度可以当作控制坐标设计工具：不改变物理轨迹和力模型，只改变元素表示，就能把可建模扰动从Lyapunov导数中数学移除，得到简单反馈律。对J2，GOEs与密切元素一般相差O(J2)，均值也如此，因此目标需用一圈偏置校准从密切元素映射到GOE目标。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把规范自由度从建模工具扩展为控制坐标设计机制，作者称此前没有通用分析框架这样做。给出精确的gauge-generalized变分方程惯性/RSW形式，并处理旋转系导数与一处系数修正。控制律只需一个标量条件即可消去扰动项，保留二维η整形自由，避免直接抵消扰动。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">全文只在一个LEO、仅J2扰动的场景做仿真，没有验证大气阻力、太阳光压、高阶重力或多任务目标；也没有真机或高保真任务级验证。规范方程存在兼容性奇异，η=0时出现0/0，需边界层，严格渐近稳定退化为实际稳定。收敛速度明显慢于基线（约137圈对约2圈），低峰值加速度是以时间为代价。目标映射依赖一圈偏置校准，文中未给出该校准的误差界和通用流程；代码与数据是否开源未提及。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.12976v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.12976v1" target="_blank">PDF</a></div>
+</article>
+
+  <footer>上一期：<a href="https://guff99.github.io/paper-radar-site/daily-2026-12-09.html">2026-12-09</a></footer>
+</div>
+</body>
+</html>
