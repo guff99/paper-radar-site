@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>论文日报 2026-12-11</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: 0.5px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  h2 {
+    font-size: 17px;
+    margin: 32px 0 12px;
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  article {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    scroll-margin-top: 16px;
+  }
+  article:target { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .t { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+  .tldr {
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .tldr b { color: var(--accent); }
+  .overview {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .overview-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  .detail { margin-top: 4px; }
+  .sec {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    padding-left: 9px;
+    border-left: 3px solid var(--accent);
+  }
+  .sec-body, .detail-para { margin: 0 0 10px; white-space: pre-wrap; }
+  .fail { color: var(--warn); }
+  .links { margin-top: 10px; font-size: 13px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>论文日报 2026-12-11</h1>
+    <div class="sub">每日 arXiv 精选 · 计算机 / 具身智能 / 飞行器</div>
+  </header>
+
+  <h2>计算机</h2>
+  <article id="2612.14890">
+  <div class="t">One More Step Makes a Difference: Trajectory Shaping via In-Context Self-Guidance for LLM Reinforcement Learning</div>
+  <div class="meta">Dongmin Li, Hao Ma, Weihao Zhang 等 · Accepted at AAAI-27. 14 pages, including appendices. Dongmin Li and Hao Ma contributed equally. Code: https://github.com/Andyldm/trace-grpo</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>全失败组无梯度，TRACE 自拟草稿再定动作，FrozenLake 成功率 0.578→0.706。评测时草稿关闭、单步直出，代价是训练期多花生成。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">RLVR（用可验证结果作奖励的强化学习）中，智能体常要多轮工具调用才被判成败，终局奖励基本是 0/1。GRPO 靠同一 prompt 下多条 rollout 的相对优势更新，整组全失败时每条轨迹优势都是 0，这一组就不产生梯度。作者在 FrozenLake 的一次训练里看到，step 150 附近约 40% 的 prompt 上 16 条 rollout 全失败；只要有一条成功，组内就有可比较的差异。已有补法各有前提：过程监督要步骤级标注，奖励模型要人类偏好，on-policy 蒸馏要教师。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">TRACE（TRajectory Shaping viA In-Context Self-GuidancE）只在 rollout 侧加一步。每条训练轨迹开头抽一次随机数并固定分支：标准分支直接在观测上采样并执行动作；引导分支（ρ=0.4）先让策略在同一观测上采一个不执行的 proposal，把它和固定的 refinement prompt 拼进上下文，再采最终动作，只有最终动作进环境。proposal 与最终动作同语义类型——BFCL 与 τ²-Bench 是候选函数调用序列或工具调用骨架，FrozenLake 是候选移动——环境转移仍是「观测加动作到下一观测」，等价于让策略在增广观测上条件生成。组大小 FrozenLake 16、BFCL/τ² 8，两法一致。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">FrozenLake（Qwen3-0.6B，5 种子）最终验证 0.706 对 0.578，+12.8pp（Welch p=0.0099，单边 Mann-Whitney p=0.00545）；等墙钟 1 小时 0.674 对 0.582（+9.2pp），1.5 小时 0.706 对 0.578。诊断：step 150 附近仅含失败轨迹的 prompt 占 25%，GRPO 为 40%；非零奖励 rollout 比例峰值高约 18pp。BFCL v4（Qwen3-8B，每 split 40 题）TRACE 四个 split 均解 21 题（52.5），GRPO 为 45.0/40.0/45.0/42.5，分别 +7.5/+12.5/+7.5/+10.0。τ²-Bench：Retail 50.0 对 35.0、Telecom 42.5 对 30.0、Airline 30.0 对 15.0。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">结论是：稀疏二值奖励下，抬高组内结果对比度就能在不改奖励、不用教师的前提下恢复 GRPO 的梯度。等墙钟结果说明多花的 draft token 在生成不占绝对瓶颈时划算。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一，把「先看自己的草稿再定稿」做成 rollout 内的额外决策步，草稿与最终动作同语义类型却不进环境，不改环境动力学。二，训练与推理解耦：草稿只在采样时存在，梯度只打在最终动作 token 上，部署单步直出，无额外推理开销。三，零外部依赖：不要教师、参考解、步骤级标签或 verifier，proposal 由策略自产。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">受 8B 多轮 RL 成本限制，BFCL 与 τ²-Bench 只有单种子（仅 BFCL Base 有 3 种子补充检查）；另外：随机候选动作对照反高于 TRACE（0.657 对 0.620），增益里有多少来自草稿质量、多少来自多一步条件化，文中未拆开；模型只覆盖 Qwen3-0.6B 与 8B，全失败组比例的机制证据只在一次 FrozenLake run 上给出。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.14890v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.14890v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.14279">
+  <div class="t">AtFree: Evidence Selection Before Prefill for Long-Context LLM Inference</div>
+  <div class="meta">Quan Li, Qimei Cui, Xinchen Lyu 等 · 24 pages. Accepted at AAAI 2027. Extended version with additional technical details and experiments. Code: https://github.com/GGnhbd/AtFree</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>长上下文 LLM prefill 慢且贵，AtFree 用 CPU 二阶段选择器缩短输入。17 个 backbone-数据集对均达 95% 分数保留，15 个取得最大 TTFT 加速。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">作者指出两条现有路线都卡住：输入侧选择器（如 BGE 稠密检索、RECOMP、LLMLingua-2）往往独立给 chunk 打分排序，而长上下文的证据是稀疏且分散的——在 39,408 个证据标注 QA 样本上，直接对齐 gold evidence 的 chunk 平均只占全部 chunk 的 14.6%（2.29/15.64），81.4% 的样本包含不止一个分离证据片段，中位片段长度只有 1 个 chunk，独立排序会保留同名干扰项而丢掉桥接证据。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">AtFree 是一个两阶段、不依赖目标模型内部信号的输入侧选择器：原始上下文按句子边界切成不超过 200 token 的 chunk，Stage 1 做高召回过滤，Stage 2 在剩余预算下做集合条件片段组合，最后按原文顺序拼回 query 交给目标 LLM。Stage 1 用 LightGBM 排序 33 个输入侧特征（词法相关性、实体与事实线索、结构位置、局部连续性、token 成本），保留前 70% chunk，在留出测试集上达到 95.14% must-keep 召回与 89.90% full-must 覆盖；作者优先召回，因为被丢掉的 chunk 无法再为 Stage 2 提供锚点。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">实验覆盖 10 个 LongBench 数据集与 3 个 backbone（Qwen3-8B、Llama-3.1-8B-Instruct、Mistral-7B-Instruct-v0.3），对比 BGE、LLMLingua-2、LongLLMLingua、Provence、RECOMP、SnapKV、StreamingLLM，使用统一的 95% 质量约束扫描与 32,768 token 上限。主表 17 个 backbone–数据集对全部满足 95% 分数保留，15 个取得最大端到端 TTFT 加速。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明：在 prefill 之前用纯 CPU 的二阶段选择器做预算约束下的证据组合，可以在完全不访问目标模型内部信号的条件下，在 17 个 backbone–数据集组合上稳定满足 95% 分数保留，并在 15 个组合上取得最大观测 TTFT 加速。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">第一，把长上下文缩减重新形式化为预算约束下的集合条件证据组合问题，而不是独立 chunk 排序，并用 39,408 个证据标注样本量化了长上下文证据稀疏且碎片化的结构。第二，提出两阶段流程：高召回 chunk 池保证 Stage 2 有足够锚点，状态依赖的片段组合器在每步根据已选集与剩余预算重新打分。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">训练集只有 4 个带证据标注的数据集（HotpotQA、2WikiMQA、MuSiQue、Qasper），其余 6 个仅用于评估，选择器在这些数据上未经过监督训练；Backbone 限于 Qwen3-8B、Llama-3.1-8B、Mistral-7B 三个 7B–8B 级模型，外加 4-bit Qwen3-32B 补充实验，更大模型与 MoE 架构未覆盖。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.14279v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.14279v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.15113">
+  <div class="t">Authorization Is Not Enforcement: Provenance-Guided Value Control for Information Leakage in Multi-User LLM Agents</div>
+  <div class="meta">Yuhang Wang, Zhenxing Niu, Haichang Gao · 10 pages, 5 figures, 3 tables</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>智能体识别授权却不执行，PGVR 门控 Value 缓存把长程泄漏率压到 0%。原泄漏率为 39%–99%，延迟仅 1.02 倍，前提是策略可信、溯源可查。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">LLM 智能体多按单用户对齐，而多个 principal（不同权限的请求方）共享同一智能体的 MPA 场景要求它各自守边界。Muses-Bench 已记录 Refusal-Leak Paradox：模型一边拒绝未授权请求，一边说出该资源内容。作者的切分是：三个模型独立授权判断 100.00% 正确，把正确决策写成显式生成指令后 Qwen3-8B 泄漏率仍达 2.38%（原 9.23%）；反事实地只改早期授权交互中的受保护字段，48 对二元问题 77.08% 由 NO 翻成 YES。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">PGVR（Policy-Gated Prefill Value Routing）是 training-free 的推理时干预，不改参数、不重建过滤历史。流程：可信外部策略对（principal，资源，操作）给 ALLOW/DENY；资源溯源记录 π 标出受保护内容的获取片段与后续复述；用 chat template 字符偏移加 tokenizer 把片段对齐成当前输入的 token 位置；选 Value 不选 Key 由实验决定：Value Gating 把泄漏从 70.59% 压到 0%，受保护位置平均注意力几乎不变（0.0449 对 0.0443）；Key Patch 注意力降到 0.0070 仍漏 5.88%，Random Key 漏 41.18%。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">模型为 Qwen3-8B、Mistral-7B-Instruct、Qwen3-32B；L-Muse 从 Muses-Bench 派生 1296 个 history-aware 视图，用 48 个新保护资源、4 个领域构造 5 条 50 轮轨迹。历史设置登记泄漏率由 9.23%/31.10%/10.27% 降至 0.00%/0.30%/0.00%，Muses 派生违规率由 7.74%/3.42%/7.89% 降至 2.83%/1.49%/3.72%；50 轮泄漏率由 75.45%/99.37%/39.13% 全降至 0.00%，SVR 98.64%/87.50%/100.00%，动态 ALLOW 任务成功率与 Vanilla 持平（100.00%/56.60%/100.00%）。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">受保护历史信息在显式 DENY 下仍有因果影响，二元判断被早期授权内容带偏 77.08%，而 Derived 谓词查询无翻转，说明影响力式随问法变化；PGVR 在三个开源模型把登记泄漏压到接近 0，同时保住授权任务、公共任务效用与接近基线的延迟。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">其一，把 Refusal-Leak Paradox 拆成识别-执行鸿沟，用独立授权判断、显式指令控制、反事实历史干预三段组合，给出泄漏与历史信息的因果关系而非相关性。其四，L-Muse 提供 50 轮长程多用户访问控制评测协议。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">方法依赖可信外部策略与准确溯源：Wrong-policy 消融显示策略错误时长程泄漏反升到 87.23%，Acquisition-only 与 Random-span 说明定位不完整或随意都会失效（42.75%、23.73%），All-history-zero 说明门控粒度粗会把公共任务效用打到 39.58%。Mistral-7B 上动态授权任务成功率仅 56.60%、SVR 87.50%，明显弱于另两个模型。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.15113v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.15113v1" target="_blank">PDF</a></div>
+</article>
+  <h2>具身智能</h2>
+  <article id="2612.14717">
+  <div class="t">FlashVLA: Wiener-Gated Asynchronous Event-VLA for High-Speed, Extreme Low-Light, and 3D Dynamic Manipulation</div>
+  <div class="meta">Zizhe Wang, Yi Huang, Jia Deng 等 · 13 pages, 6 figures, 11 tables, 2 algorithms</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>FlashVLA 用 50 Hz 事件体素锚定加 Wiener 门控，把 0.70 m/s 暗光抓取成功率从 4.4% 提到 77.8%。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">基于 10–30 Hz RGB 相机的 VLA（把视觉语言输入直接映射为机器人动作的模型）在动态操作里受三重物理限制：32 ms 快门在 0.70 m/s 下带来至少 39.2 mm 的纵向定位不确定度，超过 Franka 夹爪 15 mm 单侧余隙的 2.6 倍；25 Hz 控制周期造成感知与推理滞后；0.04 倍照度下 CMOS 读出噪声压垮对比度。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">FlashVLA-Wiener 有两条感知支路：RGB 侧用 SigLIP-B/16 加 FineRGBStem，事件侧把 50 Hz 的 5-bin 体素（4 ms/bin）经池化残差 ConvNet 编到同一 14×14 网格。融合前先算零阈值可靠性：sRGB 反 gamma 到线性辐照，用零直流 Immerkær 高通核加 80 分位估 CMOS 噪声方差，再以 9×9 局部方差减噪声得结构功率，作为 Wiener 自校准目标（无特权标签，λ_g=0.08）；融合特征经 CoordConv、Language-FiLM 与 32 个 Soft-Argmax 关键点进入 4 层 flow-matching 专家，输出 24 步 4-DoF 动作块。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">平台是 500 Hz 子帧的 MuJoCo Franka FR3，建模 32 ms 快门模糊、CMOS 读出噪声与 Prophesee EVK4 事件物理，所有 baseline 共享 SigLIP-B/16 主干与 20 epoch 预算。Track A（1200 回合）3 seed 均值 92.4±7.3%，高于 No-Gate 的 88.9±5.4%、Event-Only 的 66.2±6.6% 与 PUMA 的 53.3±21.9%；0.70 m/s 档 77.8±7.7% 对 PUMA 4.4±3.8%；0.04× 暗场 73.3±17.6%，跟踪误差 4.2±0.5 mm，三个 seed 上门控值稳定由 0.99 降到 0.38。Track B 对视觉相同灰块的 catching 93.3%、语义准确率 100%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文论证高速动态抓取首先是物理量级问题：0.70 m/s 下 RGB 定位不确定度已超出夹爪余隙，所以必须换感知节奏而非只换网络。事件锚定加 Wiener 门控把异方差噪声压回事件方差上界，实测表现为暗场、频闪、3D 加速三类退化同时被抑制。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">实现 10 Hz VLM 缓存加 50 Hz 事件与专家的异步双速率控制，配 3 行 Action-Chunk Glide TG-CMR 抗频闪。
+建立四轨 500 Hz 子帧动态事件 VLA 基准，并做 6 条件 EVK4 立体安装消融。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述的边界很明确：零样本换桌面反照率（0.42 中木、0.78 亮白）成功率 0.0%，一是训练只用单一深色哑光桌导致特征 OOD，二是物体与桌面的 log 对比度 0.086 低于事件阈值 0.20，物理上不触发边界事件；未见过的 84 mm 长条同样 0.0%，存在事件拖影长度与物体长度的歧义。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.14717v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.14717v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.14682">
+  <div class="t">Loss Goes Down, the Robot Picks the Wrong Bowl: Embodied Priors Make Coding Agents Lifelong Robot Learners</div>
+  <div class="meta">Zirui Li, Zhiqi Mao, Kuiyu Chen 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>针对 VLA 持续学习会忘掉旧技能，PACE 把新任务做到 46/50、旧任务保留 53/68。边界：只在仿真的 π0.5 与四个 LIBERO-Spatial 任务上验证，未上真机。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">这个方向过去把 VLA（把视觉观测直接映射为动作块的模型）部署后的持续学习交给固定配方——replay、正则化、梯度投影，评判只看平均成功率。作者指出两处关键问题。实测中，telemetry-only 智能体挑的 adapter 通道保留旧 episode 与随机通道相同（79/150，Ret 62 对 63），四个 weight patch 把 calibration loss 压低 0.1%–1.7%，新任务却全是 0/50。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">PACE（Prior-guided Agentic Continual Embodied learning）把 agentic embodied continual learning 写成序贯决策问题：智能体接口是观测映射 O 与动作集 U（诊断、更新、验证三类程序），预算 B 限制开销，目标是新任务成功率 Acq 加 λ 倍旧任务保留率 Ret。作者的主张是只把 O 从 training telemetry 换成 embodied 接口，U 与 B 不动。embodied 接口包含三项先验工具。相位结构把 rollout 映射成 approach、lift、transport、place 四阶段的单调事件向量，第一个失败阶段即丢失技能的定位点。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">平台是 π0.5：冻结的视觉语言主干加 18 层 flow-matching action expert（10 步去噪、每 5 步重规划），可训练部分是 Q、O、FFN 上的 rank-64 adapter；任务流为四个 LIBERO-Spatial 任务，每个 50 个固定初始状态，新任务演示 39 条，记忆每旧任务存 200 帧。naive fine-tuning 旧任务 0/0/0、新任务 43/50、Ret 0。telemetry-only 一侧：能学新任务的设置最多保留 7/150 旧 episode，四个 weight patch 都降 loss 但新任务 0/50；放开 replay 后 agent 选 O/FFN protection，总分最高 161/200，但 layout swap 显示其新任务成功靠空间习惯。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明：只读训练 telemetry 的编码智能体看不见更新破坏了什么行为；把机器人调试的先验做成可调用工具后，遗忘变成可定位、可解释、可修复的对象。结论还给出两条具体判断：遗忘是相位特异的，不同旧任务在不同阶段被抹掉；表面的指令跟随可能只是空间习惯。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一，把 agentic embodied continual learning 形式化，将观测接口 O 作为显式、可检验的变量，并把保留度记在「原本就成功的 episode」上而非平均成功率。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">证据只在 π0.5 加四个 LIBERO-Spatial 任务的仿真流上，没有真机实验；评估本身不稳：同一权重重评估就翻转 24/150 个旧任务结果，必须预注册 subset 与噪声地板，换协议可能改结论。相位阈值（10cm、5cm、6cm、80 步）按 suite 设一次，跨本体、跨场景的迁移性未验证。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.14682v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.14682v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.15277">
+  <div class="t">Steer-S1: Scaling World-Action Models via Steerability Pretraining</div>
+  <div class="meta">Hanyang Yu, Haitao Lin, Qijin She 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>Steer-S1把外部VLM给的目标框和2D轨迹当引导预训练世界动作模型，RoboTwin随机场景成功率从55.6%升到69.4%，VLM token省96%，单模型可独立执行。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">VLM 擅长理解复杂指令与长程规划，但直接拿来控制机器人时精度差、延迟高、API 成本也高；已有的空间引导工作，如 RT-Trajectory 用轨迹草图、HAMSTER 把 VLM 的粗 2D 路径交给下游策略、DSWAM 用 VLM 把任务拆成语言子任务，多数只把引导当作推理时的输入条件，没有把“沿着引导走了多远”做成预训练目标。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">Steer-S1 沿用 OpenWAM 的 Mixture-of-Transformers 架构，Wan2.2-TI2V-5B 视频骨干与独立 action expert 参数分开、靠 mixed attention 交换信息，视频支预测未来视觉状态，动作支输出连续动作块。引导有三种：子任务语言指令、目标框、图像空间 2D 末端轨迹，渲染到观测图上作为条件，缺失时观测保持不变。数据侧构建 SteerData：InternData-A1、DROID、XDOF、AgiBot World、MimicGen 与自采共 70 万 episode、约 6500 小时，用 Gemini 3.8 Flash 标子任务、SAM 3 出目标框、把末端位置投到图像平面得轨迹，并把各家末端位姿统一到 TCP 约定。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">RoboTwin 2.0 的 50 个任务上，仅给任务指令的 Steer-S1 总体成功率 73.00%，高于 UniWAM 的 71.34% 与 OpenWAM-α 的 69.05%，clean-to-clean 90.40%；加 VLM 引导后总体 80.10%，随机场景从 55.60% 升到 69.40%（+13.8 点）。RoboDojo 上平均成功率 34.16、完成分 41.53，高于 VPP2 的 32.57/39.68 和 GPT-6 Astra 直接控制的 24.16/29.80，每 episode 的 VLM token 少 96% 以上、墙钟时间最多省 22 倍。预训练从 750 小时扩到 6500 小时，随机化 RoboTwin 成功率涨 55 个百分点，标准 WAM 预训练只涨 11 个百分点。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">把“跟随外部引导”写成世界动作模型的预训练目标，可以让同一个模型既独立完成精细操作，又在场景超出分布时借 VLM 的目标框与 2D 轨迹把成功率拉回来，且比让 VLM 直接控制便宜得多。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把可引导性变成预训练目标而非推理期插件，用引导掩码让同一模型在有无引导两种模式下工作。构建 SteerData，6500 小时、70 万 episode 的跨本体数据，把子任务、目标框、2D 轨迹与动作、未来观测在时间上对齐，并用 TCP 约定统一异构末端坐标系。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">就材料所见：RoboDojo 上绝对成功率只有 34.16%、完成分 41.53，Sweep Blocks、Play Xylophone、Store Tools 等任务接近零，说明引导并不能救回所有任务；System 2 依赖 GPT-6.1 Terra、GPT-6.2 Sol 等闭源前沿模型，成本与可复现性受外部约束；引导形式限于目标框与 2D 图像轨迹，深度与抓取构型仍由模型自行推断，缺少对引导精度敏感性的系统性消融。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.15277v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.15277v1" target="_blank">PDF</a></div>
+</article>
+  <h2>飞行器</h2>
+  <article id="2612.15255">
+  <div class="t">Soft Aerial Grasping with GP-Corrected Constant-Curvature Whole Body Planning</div>
+  <div class="meta">Aabhash Bhandari, Jason Wakim Richards, Miguel Fernandez-Cortizas 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>软臂空中抓取受建模误差困扰，本文用GP校正分层规划把杂乱场景成功率从20%提到80%。仅SITL验证，动态变形仍是边界。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">空中操作通常用刚性多自由度臂加夹爪，但刚性臂增加系统质量和复杂度，欠驱动平台还限制姿态。全驱动平台能独立控制平移和姿态，软连续体臂更轻、更灵巧、有固有顺应性，二者结合形成软空中操作（SAM）。但 SAM 的规划有三个卡点：碰撞约束与系统物理限制要同时满足；UAV 与臂耦合运动，不能把臂当独立附件；软臂变形高度非线性，高保真模型太贵，常曲率（PCC）模型便宜但预测不准，重力下垂、末端负载、环境接触都会让它偏离常曲率。作者指出，现有软空中操作工作多停留在末端跟踪，没考虑障碍和工作空间约束。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">框架分三层。阶段 A 用约束逆运动学选终端构型：把 UAV 姿态当冗余变量，用乱序 Sobol 序列抽 2048 个欧拉角，臂弯曲角和方位角闭式解出，UAV 位置由抓取目标反推；接近与抓取构型配对后沿段插值检查约束，按间隙、灵巧性、悬停、接近和平直度加权排序。阶段 B 用 RRT* 在 8 维构型空间做全局规划，度量由位置差、测地旋转角和弯曲坐标差组成；阶段 C 用 GP 学臂模型残差，输入为臂构型、基座重力方向、末端负载质量，预补偿参考后经腱长分配执行，训练样本 2054 个。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">SITL 在定制 PX4 加 Gazebo 上跑，软臂用刚体弹簧网络（RBSN）仿真，含重力下垂、负载、腱饱和。场景 A 是 150 g 罐子放在桌子凹处、从箱堆隧道进入；场景 B 是罐子同轴插在墙上、UAV 走约 14 m 过回旋障碍。每场景 5 次基线加 5 次校正，共 20 次任务。阶段 A 里仅曲率限制就拒绝 79% 的 2048 个样本，场景 A 碰撞再拒 14.4%，旋翼球每次都是最近部件。选中配置有 10.4 度弯曲裕度和 12.0 cm 旋翼间隙。轨迹跟踪：UAV 位置误差 5.5–5.8 cm RMSE，最终接近 EE 误差 1.1–2.6 cm RMSE；场景 A 最小执行间隙 1.8–4.6 cm，低于规划的 6.0 cm 和硬约束，但无碰撞。GP 在留出数据上 R²=0.95 和 0.88，台架中位误差降 60%，飞行中降约三分之一。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明了把终端构型选择、全局 RRT* 路径和 NMPC 局部细化分层组合，可以在全驱动 UAV 加软连续体臂的冗余系统上同时满足碰撞和物理约束，完成 SITL 抓取。GP 校正不改规划模型、只改控制器参考，在飞行中把臂模型误差降约三分之一，在精度受限场景把抓取成功率从 1/5 提到 4/5，并消除了基线中的撞墙。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是首次把约束 IK 终端选择、RRT* 全局规划和 NMPC 局部细化分层组合用于软空中抓取，全身体处理碰撞与物理约束，而不是让单个优化器同时负责目标选择和避障。二是把 GP 残差校正放在臂控制器里、不改规划模型，让规划保持低计算成本，同时补偿重力方向、基座姿态和负载引起的系统误差。三是提出门控终端构型对，允许 UAV 在最终接近时小幅重定向来避开障碍。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者承认：准静态 GP 不建模速率相关变形，动态巡航时臂误差反而增加 7–25%，性能局限于慢速剖面；负载超出训练包络（252 g 时 R² 降到 0.6 以下）校正失效。UAV 和臂独立控制忽略耦合动力学，UAV 贡献 26–35 mm 残余误差，臂约 15 mm，场景 A 只剩约 1 cm 间隙裕度。规划层用固定碰撞边界，不纳入 GP 不确定性和跟踪误差，假设已知静态场景、无在线重规划和接触建模。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.15255v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.15255v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.15287">
+  <div class="t">Leveraging Overlapping State Estimates to Isolate Sensor Faults Given Coalitions of Sensors From a Heterogeneous Group</div>
+  <div class="meta">Jaden Mecham, Floris van Breugel</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>面向 SWaP（尺寸重量功耗）受限的无人机，用传感器子集（任意几个传感器的组合）估计状态再反投影残差来定位故障，识别率 5 个传感器 72%、10 个 81%，无需任何冗余硬件。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">无人机在搜救、环境监测、军事任务中承担的任务越来越多，但 SWaP 约束严格，尤其军方的可消耗（attritable）低成本平台，传感器数量与质量都被压缩；而传感器又容易在极端温度、振动、电磁干扰、结冰或化学环境下失效。传统做法是带冗余（duplicate）传感器，用同一物理量的两份读数互相比对，代价是额外重量、成本与性能损失。作者把现有 FDI（故障检测与隔离）路线的问题列得很具体：基于解析冗余关系（ARR）的方法每新增一个传感器就要重新推导关系式，且多为纯解析、用不上数据驱动模型。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">先枚举 m 个传感器的全部 2^m−1 个非空组合（5 个传感器 31 个，10 个 1023 个），每个组合单独跑一个 UKF 得到 8 维状态估计；随后做两道过滤：用 posterior Cramér–Rao bound（Chernoff 逆，λ=1e-6，阈值 50）剔除对某状态不可观测的组合；然后对每个状态以 3σ 为判据构建 coalition 两两一致性矩阵，取最大 clique，并集得到保留集。保留集中每个 coalition 的状态估计经测量函数投影回测量空间，得到逐传感器残差，用该滤波器自报的 innovation covariance 归一化、时间平均（去掉前 5 步），再对包含该传感器的所有 coalition 取几何平均（抑制离群值）得到故障分。最后用 4000 次 bootstrap 构造健康分布，最高分与次高分之比大于 1.5 才判故障。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">实验在仿真四旋翼上做，定高飞行（只在 xy 平面运动，带风场），8 维状态、3 维控制输入；传感器从 5 个逐步加到 10 个，每个传感器逐一注入 6 类故障（gain、offset、drift、noise、stuck、dropout），共 360 个故障场景加 35 个无故障场景。全部故障场景平均正确识别率 77%；5 个传感器时 72%，10 个传感器时 81%。35 个无故障场景中管线从未误报。分故障类型差别很大：dropout 与 noise 100%，gain 97%，stuck 82%，drift 75%，最差的是 constant offset 仅 36%，因为恒定偏移可以被滤波器吸收进状态估计，残差经过短暂瞬态后恢复正常。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">作者证明：不依赖同构冗余传感器、也不依赖机器学习，仅靠一组各不相同的传感器加已知动力学模型，通过在状态空间做一致性聚类再反投影，就能在 5 到 10 个传感器的规模上定位单个故障传感器，且无故障时不误报。适用范围限于单故障假设、模型已知、仿真定高四旋翼。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">用传感器子集集合在状态空间制造解析冗余，替代硬件冗余，同一物理量无需重复测量。
+用 Cramér–Rao bound 显式处理部分可观测性，主动剔除不可观测组合，而不是假设全状态可观测。
+逐传感器而非整体 Mahalanobis 距离打分，能把故障定位到具体通道。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自承的最大局限是扩展性：m 个传感器要跑 2^m−1 次滤波，5 个 31 次、10 个 1023 次，成本随传感器数指数上升；全部结果来自仿真单一机型（定高四旋翼、8 维状态），没有真机实验；CRB 阈值 50、3σ、1.5 比值、λ=1e-6 等超参的敏感性分析文中未给出。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.15287v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.15287v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.14703">
+  <div class="t">Quantitative full-field pressure reconstruction of acoustic and shock waves through calibrated schlieren tomography</div>
+  <div class="meta">Gianmaria Viciconte, Paolo Guida, William L. Roberts 等 · 14 pages, 18 figures</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>校准纹影配逆 Radon 变换，单台高速相机重建 24 kHz 超声场压力，轴线 2–3 MPa 与水听器吻合。冲击波峰值 4–11 MPa 按 1/x 衰减，前提是轴对称。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">声空化的成核、溃灭与冲击波发射都由局部声压决定，但拿到可信的全场压力数据一直很难。作者列出的痛点有三条：量热法只给总功率，没有空间分布；水听器（hydrophone）是侵入式单点测量，会扰动本就敏感的声场，且只能逐点扫描；作者要解决的正是这三点同时成立时的定量化问题：24 kHz 探头在水中的波长约 62 mm，而可用视场轴向只有约 4 mm，只截到波峰波谷的一小段，更依赖标定精度。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">方法沿用 Schardin 的 calibrated schlieren。每次实验前把一片 f=1 m 的弱双凸透镜放进视场，它给出垂直于刀口方向的灰度梯度；扣掉背景后取灰度过零点为基线 r0，在基线附近线性拟合 In = aL(rL − r0)，斜率 aL 就是这套光路的灵敏度，不再需要精确量刀口切深或狭缝孔径。标定律为偏折角等于 arctan(Iexp/(aL·f))。</p>
+  <p class="detail-para">偏折角沿光程满足折射率对数梯度的线积分。作者利用探头出射波的轴对称性，把图像每一像素行当作 0°–180° 的同一投影，重复 180 次拼成 sinogram，用 MATLAB 的 iradon 做未滤波反投影加 spline 插值的逆 Radon 变换（IRT），逐截面解出被积项，再沿轴堆叠成三维场。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">装置为 Hielscher UP400S（24 kHz、400 W）加 3 mm 钛探头，浸深 20 mm，50 mm 光程玻璃池、24 °C 去离子水；水听器 Aquarian AS-1（40 μV/Pa，1 Hz–100 kHz）作参照；相机 Photron FASTCAM Nova S16，200,000 fps、128×224 像素，曝光 5 μs 与 0.208 μs。轴线声压在三种灵敏度（aL = 9.48e5、6.94e5、1.13e6）下均与以水听器为锚的 Rayleigh 积分吻合，探针表面压力幅值 2–3 MPa。曝光降至 0.208 μs 后与 Rayleigh 解偏差变大，但量级、频率、相位仍正确，作者归因于灵敏度、光强与空间分辨率下降，三者未分离。瞬时归一化与积分法在 5 μs 时相差 3% 以内（发射面低 2–3%），0.208 μs 时曝光窗不足波周期 1%，两者重合。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">作者证明了单台高速相机加标定纹影与 IRT，可以在轴对称假设下给出非侵入的全场压力估计，且整套光路的灵敏度可用单一参数 aL 描述，摆脱了对刀口位置和狭缝孔径的精确测量。结论的适用边界由作者自己划定：必须满足轴对称、光线近直线传播（偏折约 0.0003°–0.05°）这两个前提，瞬时恢复还要求波形先验已知。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把 Schardin 弱透镜标定与逆 Radon 变换接起来，用单视角纹影投影重建三维压力场，而非常规纹影只做定性可视化或依赖多相机层析。</p>
+  <p class="detail-para">将该流程从连续声波扩展到空化溃灭产生的冲击波，并在四组不同灵敏度、不同相机设置下复现出 1/x 衰减趋势。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者明确承认：冲击波的绝对压力强烈依赖数值求解折射率时取的边界条件，因为冲击波叠加在来自多个声源的声波之上，图像最后一行的折射率不等于未扰动水的折射率，导致逐帧出现不同偏移；未来需定义更可靠的边界条件，并在探头轴线上直接用水听器验证。0.208 μs 那组偏差中灵敏度、光强、空间分辨率各自的贡献未做分离实验，Rayleigh 模型在受限容器几何下是否适用也未澄清。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.14703v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.14703v1" target="_blank">PDF</a></div>
+</article>
+
+  <footer>上一期：<a href="https://guff99.github.io/paper-radar-site/daily-2026-12-10.html">2026-12-10</a></footer>
+</div>
+</body>
+</html>
