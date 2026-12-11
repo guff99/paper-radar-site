@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>论文日报 2026-12-12</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: 0.5px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  h2 {
+    font-size: 17px;
+    margin: 32px 0 12px;
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  article {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    scroll-margin-top: 16px;
+  }
+  article:target { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .t { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+  .tldr {
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .tldr b { color: var(--accent); }
+  .overview {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .overview-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  .detail { margin-top: 4px; }
+  .sec {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    padding-left: 9px;
+    border-left: 3px solid var(--accent);
+  }
+  .sec-body, .detail-para { margin: 0 0 10px; white-space: pre-wrap; }
+  .fail { color: var(--warn); }
+  .links { margin-top: 10px; font-size: 13px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>论文日报 2026-12-12</h1>
+    <div class="sub">每日 arXiv 精选 · 计算机 / 具身智能 / 飞行器</div>
+  </header>
+
+  <h2>计算机</h2>
+  <article id="2612.16080">
+  <div class="t">Towards Membership Inference on the Pretraining Data of Diffusion Language Models</div>
+  <div class="meta">Yuanhong Huang, Huili Wang, Yufeng Ma 等 · Accepted by the 41st AAAI Conference on Artificial Intelligence (AAAI 2027). Extended version with appendix</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>DL-MIA 把扩散语言模型（逐 token 掩码去噪生成文本的模型）预训练数据的成员推断 AUC 从 56.67 提到 66.93。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">DLM 通过迭代掩码去噪生成文本，是一条不同于 ARLM 的技术路线，但同样会记住训练语料，因此需要审计手段。作者指出三个具体痛点。第一，现有针对 DLM 的 MIA（SAMA、JUMP）只做 fine-tuning 数据检测，靠“微调后模型与原始预训练模型”的重建差作参照；预训练场景拿不到“没见过该样本的同构参考模型”，重训代价不可行。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">DL-MIA 由三个机制组成。第一是 diffusion-aligned positional anchor selection：DLM 的双向条件使 token 重要性成为全局属性，而非因果局部属性，因此作者不用位置或频率打分，而是用预训练句编码器（如 bge）的跨层、跨头平均 attention 构造 token 语义图，跑 PageRank 得显著度，取 top-K 作 anchor；每个 anchor 从 WordNet 取候选，再用 LLM 过滤语境契合度，得到近义替代 x_i&#x27;，用“原词对近义词”的偏好差抵消通用语言偏好。Lemma 1 给出去噪 probing 相对单次固定掩码的保证：训练时上下文下偏好边距高出 Δ_mem，只要它大于上下文分布偏差造成的损失 L_g·ε_D，多步 probing 的边距仍高于固定 mask。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">实验覆盖三个 DLM，即 LLaDA（约 8B）、LLaDA-2.0-Mini（约 16B）、Dream，以及两个 benchmark：Wikipedia 与 WikiBook；灰盒下 DL-MIA 在每个配置 AUC 最高：Wikipedia 上为 66.93 / 70.07 / 71.18，对应最佳 baseline 的 56.67（Min-K%++）、52.47（Min-K%++）、62.32（Con-ReCall）；WikiBook 上为 60.46 / 57.92 / 59.40。每个配置比最佳 baseline 最多高 17.27 个百分点，但 TPR@5% 仅 13.66 / 17.42 / 19.81，绝对水平偏低。黑盒下 Wikipedia AUC 为 69.87 / 70.29 / 69.01，对比 PETAL 的 57.91 / 59.17 / 60.47。消融显示：token 分数用 mean、min、max 聚合分别得 67.01 / 66.94 / 66.31，DL-MIA 的聚合为 70.07。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明 DLM 的成员信号是时空分布的：既集中在少数显著 token 上，也随去噪轨迹逐步显现，因此把步级偏好聚成轨迹级比任何单步打分更稳。方法在三种模型、两个数据集、灰盒与黑盒两种访问级别下均取得最高 AUC，说明该信号不绑定某一架构。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">首次把 DLM 上的 MIA 从 fine-tuning 数据推进到预训练数据，绕开“必须有参考模型”的假设。
+提出轨迹级偏好动态建模，并用 Lemma 1 给出多步 probing 相对固定 mask 的边距增益条件。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者在附录承认，替代词检索未控制原词与替代词的相对词频，偏好差可能混入词频偏差；此外 TPR@5% 与 TPR@10% 最高仅 21.91% 与 32.09%，低误报率下的实际审计可用性仍有限；proxy encoder 虽列出 bge-m3、GTE、MiniLM、E5，但正文未给出对应的 AUC 数值。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.16080v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.16080v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.16437">
+  <div class="t">Lost in the Canvas: Suppress-Release Decoding Against Length-Induced Degeneration in Diffusion Language Models</div>
+  <div class="meta">Yumo Fan, Zhiyun Jiang, Zhenzhong Lan · Accepted to AAAI 2027. Extended version with appendix. 14 pages, 8 figures. Code: https://github.com/Yumo199/Suppress-Release-Decoding</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>扩散语言模型生成长度变长就退化；SRD（免训练重标定置信度）把 LLaDA 在 IFEval 长度 1024 上的退化率从 23.8% 压到 8.9%。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">作者把长度从 256 拉到 1024 后发现两者都在退化，且机理不同：global 在去噪中段就让尾部 EOS 越过阈值，前方内容未完，尾部 EOS 还会反向传染、抬升前方掩码位置判为 EOS 的概率，输出被截断甚至全空；block 因 EOS 多数阶段进不了窗口，模型看不到终止信号，内容写完靠重复填充画布，IFEval 长度 1024 下 21% 输出陷进重复循环、中位长度 270 token。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">进度不用预设长度，而用模型自身 EOS 预测估计终点 Ê——最左的、其掩码后缀中 EOS argmax 占比不低于 θ 的位置，ρ 取 F/Ê 与 1 的较小值。抑制用 Butterworth 曲线 1/(1+(d/S)^P)，frontier 附近接近 1、远处平滑压低但不置零，地平线 h = S((1−τ)/τ)^(1/P)。释放分两层：S 随进度撑开到覆盖 Ê−F+δ 的跨度（ρ^q 延迟启动），logistic 底在进度越过 ρc=0.7 后整体抬起，把远处位置并行放出。某步无位置过 τ 时，只在最左 8 个掩码位置里提交置信度最高的非 EOS，永不强制终止。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">两个掩码 DLM（LLaDA-8B-Instruct、Dream-v0-Instruct-7B）、四个开放生成基准（IFEval、IFBench、MulDimIF、COLLIE）、长度 256/512/1024，τ=0.9，greedy 单次运行。IFEval 上 LLaDA 退化率 SRD 9.2/10.2/8.9 对 block 11.3/17.7/23.8、AdaBlock 11.5/18.5/22.0；Dream 上 SRD 7.9/7.4/5.0 对 block 16.5/19.4/25.0，随长度优势从 8.6 点扩到 20.0 点。准确率多数列最高：Dream 的 IFEval 60.1/61.4/60.1 对 block 51.6/51.0/51.4，LLaDA 的 COLLIE 29.7/30.0/30.0 对 23.3/19.3/18.0。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">作者声称的适用范围是掩码式 DLM 的置信度并行解码，验证到 LLaDA 系（含 LLaDA-1.5）与 Dream，长度到 1024。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把截断与重复统一诊断为同一个提交顺序问题，并用一套场同时处理，而非分别打补丁。
+用模型自身 EOS 预测构造终点估计 Ê，把进度定义在位置空间、以预期答案长度为分母，不需要插入 anchor 或改序列长度。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">超参只在 LLaDA-8B-Instruct 的 IFEval 前 300 条、长度 512 上选过一次，虽在 241 条留出样本上没退化，但选择集单一；附录 sweep 显示 S=738 时地平线覆盖整个画布，中位长度掉到 70 token，退回 global 的截断行为，参数仍有敏感区。模型只有 LLaDA 与 Dream 两个 7–8B 掩码 DLM，未验证更大规模或其他扩散变体。结果全部来自 greedy 单次运行，top-p 只在附录小规模试过（退化 2.3% 但准确率 53.3%）。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.16437v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.16437v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.16572">
+  <div class="t">Robust 3D Spatial Reasoning under Point-Cloud Degradation: From Diagnosis to Geometry-Anchored Visual Token Restoration</div>
+  <div class="meta">Chao Hu, Guanlin Wu, Yueling Che 等 · 20 pages. Accepted by AAAI 2027. Extended version with technical appendices</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>点云退化会让冻结的3D-LMM（点云问答模型）空间推理失准；GeoAnchor在15种退化下补回21.7%的EM损失。免重训可加装，但计数类问题恢复有限。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">3D-LMM（把点云编码成语言模型可吃的visual token再做问答的模型）目前的训练与评测基本都在干净或已预处理好的点云上完成。已有的corruption benchmark（ImageNet-C、ModelNet40-C、PointCloud-C）只测识别分类，不测语言条件下的空间推理；因此作者提出两个问题：不同点云退化究竟如何导致空间推理失败，以及能否在不重训原3D-LMM的前提下修复被污染的visual token。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">方法由诊断基准SQA3D-C和修复适配器GeoAnchor组成。SQA3D-C在SQA3D场景点云上施加五类可控退化：density sparsification（保留比0.50/0.25/0.10）、resolution quantization（voxel 0.02/0.05/0.10 m）、coordinate jitter（高斯标准差0.01/0.03/0.05 m）、ghost outliers（比例0.05/0.10/0.20）、partial observation crop（边长比0.80/0.60/0.40），并采用配对协议：语言输入与答案目标不变，只换点云，从而把答案变化归因到退化观测。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">评测在SQA3D-C的1,005个scene-setting、52,785条QA-setting上展开。15个退化设置下，GeoAnchor挽回了21.7%的EM损失与22.4%的EM-R损失，同时保持clean性能。不做领域微调即可迁移：ARKitScenes-SQA（手机RGB-D重建）相对EM +5.5%，MMVR-SQA（雷达转伪点云）相对EM +9.6%，两者测试集分别为788与400条记录。clean性能强不代表鲁棒，GeoFormer+3D-LLaVA、InternVL3、LL3DA的严重度曲线很平但绝对性能低，属于低天花板下的假稳定，Chat-Scene则兼顾高准确率与稳定。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明鲁棒的空间推理更依赖承载关系的拓扑结构而非点云数量：局部坐标失真可以比大幅稀疏化更致命。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一，提出退化感知的3D空间推理诊断基准SQA3D-C，用固定语言与答案的配对协议把退化机制、token空间扰动与答案失败三者分开，并以token残差与cosine drift做跨退化族的严重度标定。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者承认的局限很明确：GeoAnchor收益不均匀，yes/no、situated action/affordance、属性识别恢复较好，counting与object identification明显更难恢复；恢复率对退化族比对严重度更敏感，在mild/moderate/severe之间非单调；真实域迁移集规模偏小（ARKitScenes-SQA 788条、MMVR-SQA 400条测试记录）。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.16572v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.16572v1" target="_blank">PDF</a></div>
+</article>
+  <h2>具身智能</h2>
+  <article id="2612.16918">
+  <div class="t">MiDiVLA: Pretraining Vision-Language-Action Models with Multi-Scale Decoupled Latent Actions from Internet Videos</div>
+  <div class="meta">Weiyu Zhao, Haozhe Xie, Shuo Yang 等 · Project page: https://weiyu0726.github.io/midivla/</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>视觉动作模型缺数据，MiDiVLA多尺度解耦潜在动作，把成功率从52.1%提到64.6%。该成功率来自SimplerEnv仿真，真机Franka平均为61.7%。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">VLA（把视觉输入直接变成机器人动作的模型）依赖大规模遥操作轨迹，采集贵、与具体本体强耦合、行为多样性有限；已有工作尝试从互联网视频用逆动力学、未来帧预测或重建学 latent action，但像素级重建分不清动作引起的状态变化和它的视觉表现，视角、背景、纹理、光照、人手外观常与运动共变，token 会走外观捷径。用关键点、光流、机器人状态/动作等外部运动信号可缓解，却要额外估计器或带标签轨迹。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">MiDiVLA 先建多尺度 VQ 动力学模型：IDM 编码帧对 (S_x,S_{x+t}) 为连续转移特征，粗到细量化成 token，FDM 仅用 S_x 和该 token 层级重建未来帧。把 degeneration 约束放到尺度 1/2/3 后，放细尺度仍留上游泄漏，放最粗尺度定位最清晰。因此 MiDiVLA 在第一尺度设动作瓶颈 a_{x,t}=r^(1)：主分支重建 S_{x+t}，degeneration 分支破坏第一尺度并回归 S_x，把动作信息压进该瓶颈；temporal composition 分支让相邻第一尺度 token 组合预测 S_{x+2t}，鼓励可复用转移动力学。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">LARY 语义探针平均分类 51.08%，villa-X 23.85%，LAPA 19.13%；Composite Robot 55.45% 对 34.19%。物理可执行性平均 MSE 0.58，LAPA-DINOv3 0.60，最强 Embodied LAM 0.87。SimplerEnv 用 EgoDex 预训练平均成功率 64.6%，LAPA 52.1%、UniVLA 57.3%；SSv2/BridgeData V2 为 60.4%/59.4%。真机 Franka 四任务平均 61.7%，LAPA 38.7%、UniVLA 49.3%，绝对提升 23.0 和 12.4 个百分点。消融：三尺度 3×3/4×4/5×5 达 60.4%，加第四尺度降到 55.2%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明多尺度 latent 层级中转移信息的位置不是固定的，可由训练目标塑形；最粗尺度因没有更粗的上游旁路，是动作泄漏最少、定位最清晰的瓶颈。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">其一，识别出“sensitivity without exclusivity”和“bottleneck placement reshapes action allocation”两条跨尺度经验规律，为动作信息定位提供依据。其三，引入 temporal composition 分支，用相邻第一尺度 token 组合预测 S_{x+2t}，约束瓶颈学习可复用转移动力学。其四，只用最粗 latent action 作 VLA 预训练伪标签，9 个 token 对全层级 50 个 token，序列缩短 82% 且下游更好。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者承认当前证据限于固定量化层级和有限本体/任务，扩展到更广视频分布与更多机器人平台是重要方向。真机只在 Franka Research 3 的四任务上验证，消融主要在 SSv2/SimplerEnv。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.16918v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.16918v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.16579">
+  <div class="t">REUSE: REgrasping for USE in Task-Conditioned In-Hand Manipulation</div>
+  <div class="meta">Wolin Liang, Yirui Yuan, Chenxu Zhang 等 · 10 pages, 5 figures. Supplementary material included as ancillary file</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>REUSE 先判断手中握姿是否适配任务，不适配则在手内重抓，锤子用途成功率由50.2%升到99.7%。判断由 VLM（看图判断的视觉语言模型）完成，目前仅仿真验证。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">平行夹爪能拿起锤子，却不能在指间把它转过来；灵巧手可以，但现有方法各缺一块。任务导向抓取（task-oriented grasping）只在拿起前选一次抓取，抓完不再判断这个握姿还合不合用；手内重定向（in-hand reorientation）策略被直接给定目标位姿或运动，既不会问「现在这个握姿是不是已经够用」，也不允许「什么都不做」这个正确答案；VLA 多从遥操作演示学习，而手内重抓的演示本身难采集，接触丰富的灵巧技能仍受限。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">VLM planner：PaliGemma 主干加 rank-16 LoRA、冻结视觉编码器，输入第三人称与腕部两幅 224×224 图像、指令与已完成子任务列表，只输出一行文字（物体状态、当前握姿是否支持下一步功能、下一子任务），不输出动作；握姿标签由仿真器谓词自动生成（如锤子：face 或 claw 与工作方向夹角 25° 内、握点距锤头 4.5–12 cm、三组手指接触），训练集含 32,212 个 next-subtask 问题、19,498 对双视图，另混约 97,000 个 pointing 与 affordance 问题保空间能力。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">MuJoCo 仿真，Wuji Hand 2（20 DoF ＋ 6-DoF 腕）。教师把工具交到手里，只比较「判断＋重抓」这一步，按后续用途的功能谓词计分：直接用是锤子 50.2%、铅笔 46.7%，总是重抓是 50.0%、44.3%；两视图 planner 判断后升到 99.7%（98.8–99.9）与 89.7%（87.2–91.7），比直接用高 49.5 与 43.0 点，锤子等于 oracle、铅笔低 1.3 点。去掉腕部视图，铅笔跌到 42.8%，锤子不变（pick 处永远是 strike grasp，看指令即可定）。VLA 自己走完这一步为 97.0% 与 75.9%。剪刀直接使用已 94.3%（align 教师会自己张嘴），总是张开 98.9% 等于 oracle，在没见过的 episode family 上把 70.5% 提到 96.7%。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明：把「要不要重抓」的判断从执行里拆出来，并用后续用途检验它，可行且成本很低——一个只做一步的 VLM 就把用途成功率推到接近 oracle，而 VLA 自主执行时的损失落在动作而非判断上。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是任务条件手内重抓的 benchmark：三种工具分别对应绕柄旋转、铰接张开、端到端翻转，并包含「应当保持不动」的状态，用功能谓词而非位姿跟踪计分。二是判断的监督方式：VLM 先陈述物体状态与握姿是否合用再给子任务，标签全由仿真器谓词生成，零人工标注。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述：全部结果来自仿真；没有教师能把铅笔从笔筒抓成 flip 可用的握姿（0/512），闭合剪刀钳口来自夹具，锤子 strike 教师只能从 pick 状态起步。补充缺口：触觉贡献不足 1 点，多工具共用模型在铅笔上掉 10.2 点，未做真机，也未与其他工具使用方法在同一 benchmark 上对比。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.16579v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.16579v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.16675">
+  <div class="t">SHEAR: Shaping Contact-Rich Assembly Policies with 1-DOF Compressive Force Feedback at Demonstration Time</div>
+  <div class="meta">Junsheng Ding, Yaoshi Luo, Yanbing Liu 等 · Accepted to IEEE Robotics and Automation Letters (RA-L). Project page: https://jdi-5701.github.io/SHEAR</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>SHEAR 用 50 美元旋钮给 SpaceMouse 加力反馈，示教策略成功率提升约 25%。设备低成本、桌面可部署，但只在密集配合、高摩擦的轴孔插入上验证过。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">常用示教接口 SpaceMouse 只输出 6 自由度运动指令，操作者侧没有力反馈，示教时感知不到接触，插入容易卡死（stalling），数据里系统性缺失力调节行为，策略继承同一失败。换专门力反馈设备（omega.7、leader arm、力反馈手套、VR 控制器）能补反馈，但要么昂贵、底座固定，要么替换掉 SpaceMouse 的低成本、便携与桌面部署优势。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">SHEAR（Shear-Haptic Extension for Action Regulation）把示教输入解耦：一只手用 SpaceMouse 给运动方向 d（信号归一化并设死区），另一只手转 1-DOF 旋钮给步长并感受阻力矩。旋钮行程分两段，角度低于接通阈值时是感知区，只渲染力、不动机器人；硬件是直驱 BLDC（GBM2804）、AS5600 编码器与跑 SimpleFOC 的 ESP32，200 Hz 闭环、80 Hz 经 UDP 与 ROS 2 通信，成本约 50 美元。策略侧两阶段：Isaac Sim 里用 SAC 训位姿泛化的基策略，再用 30 条真机示教做 BC 微调（400 步、学习率 1e-5、30 秒内）。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">操作者研究：5 名无遥操作经验者，每人每接口采 30 条示教（Round、高摩擦、8/12/16 mm），示教成功率从 52% 升到 82%，每人提升 13–57 个百分点（单侧符号检验 p=0.031）。真机用 KUKA iiwa 7 加 ATI AXIA 80 力传感器，9 个物体、每物体 20 次试验，微调只用 Round-8 高摩擦单一孔位的 30 条示教。Sim-RL 在高摩擦圆形上平均 33%（12 mm 低至 15%），BC-SM 部分恢复，BC-SHEAR 平均高约 22%（16 mm 85% 对 55%）；在示教中完全未出现的方形高摩擦上平均高约 27%（8 mm 90% 对 55%），BC-SM 从 30% 只到 33%，BC-SHEAR 翻倍到 60%。6 个高摩擦条件峰值接触力均更低。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">论文证明：把接触力以阻力矩形式塞进示教环节的单个自由度，就足以让操作者产出力调节行为，并经由 30 条、10 分钟的示教传给策略，使成功率提高约 25%、接触力更低、卡滞减少 40%，且跨未见尺寸、方形截面与三种 BC 目标成立。作者声称的适用范围是高摩擦紧密配合插入这类接触丰富装配。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">新机制：不替换 SpaceMouse，而是用一个 1-DOF 旋钮把推进指令与力反馈合到同一自由度，形成运动学闭环，同时保留低成本、便携与机器人无关性，硬件固件全部开源。
+新交互：方向手与推进手解耦，旋钮分感知区与推进区两段，让操作者先摸清接触再推进。
+新指标：SCR（Stall Contact Ratio）用「有接触力但位移不足 0.1 mm」的帧占比量化卡滞，补上成功率与峰值力之外的主导失败模式。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者自述：只在高摩擦轴孔插入上验证，只渲染沿指令方向的平移接触力，不渲染旋转力矩，螺纹紧固等力矩主导任务未覆盖；柔顺行为靠离线 BC 注入，尚未做在线纠正或 human-in-the-loop RL。其他缺口：操作者研究仅 5 人、单一孔位；方形销为偏航预对齐的 5 自由度控制且未采集方形示教；微调仅 400 步，示教级到策略级的卡滞改善从 89% 衰减到 40%，作者也承认数据利用不充分是未来工作。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.16675v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.16675v1" target="_blank">PDF</a></div>
+</article>
+  <h2>飞行器</h2>
+  <article id="2612.16377">
+  <div class="t">Vfly: Learning Visual Dynamics for Drone Flight</div>
+  <div class="meta">Zhao Tao, Bailing Tian</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>Vfly用历史FPV图像与飞控指令推演未来视觉特征，4秒预测的feature MSE从0.13030降到0.04672。目前仅在Unity仿真中验证，未上真机。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">四旋翼的常规动力学模型只推演位置、速度、姿态这类运动状态，但无人机在场景中穿行时视觉状态同样在演化，因此需要一个视觉动力学模型：给定飞行历史和未来控制指令，预测未来的视觉状态。已有三条路线：基于场景的方法用物理仿真加渲染（如 Flightmare）或先建 NeRF 再规划与估计状态；图像空间方法直接在像平面建模变化（如 PixelMPC 预测若干点的光流）；学习式潜动力学方法在表示空间预测未来（如 V-JEPA 2-AC、SkyDreamer）。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">冻结的 LeVJEPA 编码器把 FPV 帧编码成 196×1024 的 patch 特征（14×14 网格）。历史处理阶段，先把首帧特征写入 slots，之后按时间顺序对每条已执行的四维归一化 ACRO 指令（roll、pitch、yaw、throttle）先由循环命令编码器更新命令-响应表示，再由 slot-dynamics 网络推进 slots，最后 observation assimilator 用自注意力交换 slot 间信息、交叉注意力从当前 patch 网格和历史摘要取视觉信息，输出残差修正加回 slots，得到初始状态 s_0 和冻结的视觉上下文 R_0（历史 patch 网格与有效 mask）。未来推演阶段只接收指令序列，每 1/60 秒一步递推同一个命令编码器和 slot-dynamics 网络，不再有观测更新，R_0 保持不变。读出阶段用 query-based readout 把 s_n、s_0、R_0 融合成逐 patch 条件，输出等于一个由初始上下文生成的参考特征网格加上一项按条件算出的变化量，即先给不变的底图再学增量。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">数据来自 Unity 四旋翼仿真器，ACRO 模式手动摇杆飞行，图像与指令以 60 Hz 同步记录，每条 420 步约 7 秒；滑窗取前 16 帧和 15 条指令初始化状态，再用 H=240 条未来指令推演 4.0 秒。训练集 7776 段轨迹、验证集 300 段，先划分轨迹再切窗以防重叠窗口跨集。训练用 AdamW，1800 次更新，batch size 为 4 个窗口，学习率 1e-5，weight decay 为 0。指标是原始 1024 维特征空间、仅有效 patch 上的 feature MSE。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">作者证明了仅凭 FPV 观测历史加执行指令历史、再给定未来指令序列，就能在冻结特征空间预测 4 秒尺度上的空间视觉演化，且指令确实被用上：换成错配指令误差明显变大。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">把飞行历史拆成两种角色：图像加执行指令建立运动上下文，历史视觉特征提供空间信息，未来指令作为条件驱动演化，预测目标是稠密特征网格。状态与读出分离：slots 只负责随时间演化，空间细节冻结在历史特征里由状态按需检索。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">验证面很窄：只有一个 Unity 仿真器、一种 ACRO 手动飞行数据，没有真机实验，也没有跨场景或多环境测试，作者自己把泛化列进未来工作。训练规模偏小（7776 段、1800 次更新、batch 4），推理成本与实时性全文未报告。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.16377v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.16377v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.17206">
+  <div class="t">Warp Your View, Rethink Your Action: Geometry-Predictive VLA for Fine-Grained UAV Navigation</div>
+  <div class="meta">Le Liu, Yuhang Yang, Xuan Gao 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>WarpGeo-VLA 把导航成功率提到 83.88%，较 WorldVLN 高 5.86 个点。它用动作条件视角 warp 补未来几何并精修动作，但只在仿真验证。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">语言引导的无人机导航要把指令落到三维平移和偏航上，细粒度场景还要求按指定侧接近、穿过目标，或转向后与目标对齐。作者把现有路线分成两类：VLA（视觉-语言-动作模型）和 WAM（世界动作模型）能从视觉-语言预训练里学指令条件动作，但深度与三维关系多半是隐式的；GFM（几何基础模型）经过三维重建预训练，能给出显式空间结构，却缺少视觉-指令先验，难以做任务条件控制。具体卡点有两个：一是几何预测必须和指令对应的飞行动作绑定，同一场景里“接近”“从某侧绕过”“改航向”需要不同运动，单靠场景几何无法决定动作。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">WarpGeo-VLA 由四段组成：MLLM 做指令条件动作提议；当前几何流估计深度；动作条件视角 warp 构造候选未来视角；未来几何与动作精修流输出最终动作块。输入为当前 RGB、语言指令和相对首帧的累计平移/偏航状态；MLLM 以 Qwen3.5-2B 初始化，在指令 token 后插入姿态编码，再拼接 H 个 action query，输出动作 token 与候选动作块。共享几何骨干为 DA3-Giant：当前流用冻结 DPT 深度头估计深度，把像素反投影成带色三维点；候选动作块给出到预测时域末端的 SE(3) 位姿，用双线性前向 splatting 将 RGB 投影到候选视角，按最小投影深度处理可见性，空洞由 mask 标记。warp 的深度与动作提议输入做 stop-gradient。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">在 UAV-Flow-Sim 上，WarpGeo-VLA 总 SR 83.88%、平均 SR 82.34%，比 WorldVLN 高 5.86 和 8.96 个点；Surround、Pass 分别高 58.33、35.00 个点，Land 83.33%、Approach 85.71%。在 IndoorUAV-VLA 上 SR 61.13%、NDTW 21.28%，比 WorldVLN 高 19.37 和 7.80 个点。消融显示完整模型比 VLA-only 高 4.39 个点，比 VLA+Current 高 4.76 个点；VLA+Current 79.12% 与 VLA-only 79.49% 接近，说明仅当前几何收益有限。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">这篇证明：在细粒度语言引导无人机导航中，把 VLA 的指令条件动作表示接入共享几何骨干，并用动作提议驱动的 RGB warp 构造候选未来视角，再以未来深度预测反过来精修动作，能比只做当前几何或纯 VLA 更稳地完成“保持距离绕行、从指定侧穿过、转向后对齐”这类空间关系动作。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是把 VLA 的 instruction-conditioned action token 传给几何骨干，让未来几何特征更新动作 token，形成语义到几何再到动作的闭环。二是用当前深度和动作提议做 pose-conditioned RGB warping，先把相机运动造成的视角变化显式投影出来，再让未来深度预测处理残余误差与空洞。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者承认框架比单次 VLA 多两次几何骨干前向，推理成本更高，后续需探索更轻的几何骨干与特征复用。IndoorUAV-VLA 的 Hard 子集仍有提升空间，作者归因于长期观测上下文不足，难以跨多段动作跟踪进度和纠错，建议加入更长历史、持久记忆和显式任务进度建模。除此之外，全文只在 UAV-Flow-Sim 与 IndoorUAV-VLA 两个仿真基准验证，未给真机实验。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.17206v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.17206v1" target="_blank">PDF</a></div>
+</article>
+  <article id="2612.16950">
+  <div class="t">Scenic: Real-Time Open-Set 3D Scene Graphs from Overhead UAVs</div>
+  <div class="meta">Jason Hughes, Fernando Cladera, Shenbagaraj Kannapiran 等</div>
+  <div class="overview"><span class="overview-label">一句话总览</span>Scenic 仅用下视单目相机、IMU 和 GPS 实时构建无人机 3D 场景图，对象定位误差从 4.23 m 降到 0.72 m。可为地面机器人提供规划先验，但依赖近平面地面与 GPS。</div>
+  <div class="detail"><h3 class="sec">一、研究背景与动机</h3>
+  <p class="sec-body">大规模非结构化环境中的地面机器人需要一张同时编码语义与可通行性的先验图；靠 UGV 自行探索或遥操作建图太慢，遇到不可通行地形还会直接失败；已有 3D 场景图工作（Kimera、Hydra、ConceptGraphs、HOV-SG、Clio、Terra）层次结构好用，但每一层几何都继承自稠密重建——深度、双目、LiDAR 或深度网络。最接近的 Cladera et al. 只做 2D 图、每帧最多取一个 place 节点、靠单视角 GNSS/INS 位姿投影定位、重访不做持久化。</p>
+  <h3 class="sec">二、方法整体架构与核心机制</h3>
+  <p class="sec-body">Scenic 输入下视 RGB、9-DoF IMU、GPS 与一组飞行中可替换的类别 prompt，输出固定地理参考系下的三层图。管线按线程分块、各有有界队列，慢的一级丢帧而不阻塞其他级。前端 ORB 分格提特征、帧间拟合 homography；分割用 open-set 模型 SAM 3，半精度 TorchScript 在 C++ 执行；mask 投影把低于相机帧率的分割结果沿 homography 链传播到当前帧，按凸包 IoU 关联，跟踪满两帧才实例化。自研 GVIO 针对高空下视改造：平地使本质矩阵退化，改用 homography 并以「平面法向最接近光轴」挑分解；关键帧按累积光流提升；后端为 GTSAM 12 关键帧滑窗，含 IMU 预积分、GPS 一元因子与 smart projection factor，因不带路标变量故可实时。</p>
+  <h3 class="sec">三、实验结果</h3>
+  <p class="sec-body">五个站点 Village、Rural、Industrial、Office park、Camp，面积 1.4–8.2 ha、航高 30–50 m，以 OpenDroneMap 离线正射影像手工标注为真值，对比 Cladera et al. 用同一批飞行数据。检测：Scenic 精确率 0.64–0.72，对比方法 0.24–0.52，F1 高 0.15–0.36。定位：156 个真阳性平均误差 0.72 m 对 4.23 m，降 5.8 倍；88% 在 2 m 内，最大 3.66 m，对比最大 13.39 m。place 层密度 46–1075 节点/ha，对比 13–49；定位落在自己 mask 外的不可通行节点占 0.2–2.4%，对比 13–42%，降 21 倍。可通行分与正射影像距离变换的一致性 ROC AUC 0.66–0.89。</p>
+  <h3 class="sec">四、核心结论</h3>
+  <p class="sec-body">Scenic 证明高空单目下视加 IMU、GPS 就能在线生成度量精度可用的 open-set 3D 场景图，不必依赖稠密重建，且能在 SWaP 受限板卡上实时运行；定位精度、place 密度与可通行判定三项收益在五个城郊场景上方向一致。</p>
+  <h3 class="sec">五、创新点</h3>
+  <p class="sec-body">一是面向高空 UAV 的在线 open-set 3D 场景图构建器，全流程不使用稠密深度或深度网络。二是用局部平面地模型加 bundle-adjusted 稀疏路标做多视角反投影定位，替代单视角 GNSS/INS 投影。</p>
+  <h3 class="sec">六、局限性</h3>
+  <p class="sec-body">作者在 future work 中承认 region 聚类只是 k-means，缺语义与几何约束，做不了「南停车场的红车」这类查询，主动感知与多机协同也尚未实现。从实验看：place 类只用 road，因为它是五个数据集唯一一致的类别；定位建图都依赖近平面地面与 GPS 可用；baseline 只有 Cladera et al. 一个，且两系统分割模型不同（Grounded-SAM2 对 SAM 3）。</p></div>
+  <div class="links"><a href="http://arxiv.org/abs/2612.16950v1" target="_blank">arXiv 原文</a> · <a href="https://arxiv.org/pdf/2612.16950v1" target="_blank">PDF</a></div>
+</article>
+
+  <footer>上一期：<a href="https://guff99.github.io/paper-radar-site/daily-2026-12-11.html">2026-12-11</a></footer>
+</div>
+</body>
+</html>
